@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viererkette</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --fg:#1d1d1f; --tile:#e9e5db; --tile-sel:#3b3b3f; --tile-sel-fg:#fff;
+    --c0:#f4d35e; --c1:#7bc47f; --c2:#6fa8dc; --c3:#a98bd6; --muted:#6b6b70; --card:#fff; --line:#d8d3c6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#18181b;--fg:#f2f2f2;--tile:#2b2b30;--tile-sel:#eee;--tile-sel-fg:#18181b;--muted:#9a9aa2;--card:#222226;--line:#3a3a40}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  header h1{margin:0;font-size:1.3rem;letter-spacing:.02em}
+  nav{display:flex;gap:8px;flex-wrap:wrap}
+  button,select{font:inherit;color:inherit}
+  .btn{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+  .btn:hover{border-color:var(--fg)}
+  .btn.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.active{background:var(--fg);color:var(--bg)}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  .hidden{display:none!important}
+  .picker{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+  .picker select{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+  .hint{text-align:center;color:var(--muted);margin:8px 0 12px}
+  .board{display:grid;gap:8px}
+  .row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .group{grid-column:1/-1;border-radius:10px;padding:12px 8px;text-align:center;animation:pop .35s ease}
+  .group b{display:block;text-transform:uppercase;font-size:.85rem;letter-spacing:.04em}
+  .group span{font-size:.95rem}
+  .g0{background:var(--c0);color:#222}.g1{background:var(--c1);color:#222}
+  .g2{background:var(--c2);color:#222}.g3{background:var(--c3);color:#222}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .tile{background:var(--tile);border:0;border-radius:10px;min-height:68px;padding:6px;cursor:pointer;
+        font-weight:700;font-size:clamp(.72rem,2.9vw,1rem);text-transform:uppercase;word-break:break-word;hyphens:auto;
+        display:flex;align-items:center;justify-content:center;text-align:center;transition:transform .1s}
+  .tile:active{transform:scale(.96)}
+  .tile.sel{background:var(--tile-sel);color:var(--tile-sel-fg)}
+  .tile.shake{animation:shake .4s}
+  .status{display:flex;justify-content:center;align-items:center;gap:8px;margin:16px 0;color:var(--muted)}
+  .dot{width:14px;height:14px;border-radius:50%;background:var(--fg)}
+  .dot.off{background:var(--line)}
+  .actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+  .msg{min-height:1.6em;text-align:center;font-weight:600;margin:8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  .card h3{margin:0 0 8px;font-size:.95rem;display:flex;align-items:center;gap:8px}
+  .swatch{width:16px;height:16px;border-radius:4px;display:inline-block}
+  input[type=text]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+  .words{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+  label.l{font-size:.8rem;color:var(--muted);display:block;margin:0 0 4px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .list-item:last-child{border:0}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.show{opacity:1}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Viererkette</h1>
+  <nav>
+    <button class="btn active" id="navPlay">Spielen</button>
+    <button class="btn" id="navEdit">Rätsel erstellen</button>
+  </nav>
+</header>
+
+<main>
+  <!-- PLAY -->
+  <section id="play">
+    <div class="picker">
+      <select id="puzzleSelect"></select>
+      <button class="btn" id="restart">Neu starten</button>
+    </div>
+    <p class="hint">Finde vier Gruppen mit je vier zusammengehörigen Begriffen.</p>
+    <div class="board">
+      <div id="solved"></div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="status">Fehlversuche übrig: <span id="dots" style="display:flex;gap:6px"></span></div>
+    <div class="actions">
+      <button class="btn" id="shuffle">Mischen</button>
+      <button class="btn" id="deselect">Auswahl aufheben</button>
+      <button class="btn primary" id="submit">Bestätigen</button>
+    </div>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="edit" class="hidden">
+    <div class="card">
+      <label class="l" for="eTitle">Titel des Rätsels</label>
+      <input type="text" id="eTitle" placeholder="z. B. Rätsel vom 20.10.">
+    </div>
+    <div id="groupsEditor"></div>
+    <div class="toolbar">
+      <button class="btn primary" id="save">Speichern</button>
+      <button class="btn" id="testPlay">Speichern &amp; spielen</button>
+      <button class="btn" id="copyLink">Link zum Teilen kopieren</button>
+      <button class="btn" id="newPuzzle">Neues Rätsel</button>
+    </div>
+    <div class="card">
+      <h3>Gespeicherte Rätsel</h3>
+      <div id="savedList"></div>
+      <div class="toolbar">
+        <button class="btn" id="exportJson">Alle exportieren (JSON)</button>
+        <button class="btn" id="importJson">Importieren…</button>
+        <input type="file" id="importFile" accept="application/json" class="hidden">
+      </div>
+    </div>
+    <p class="hint">Reihenfolge = Schwierigkeit: Gelb (leicht) bis Lila (schwer). Rätsel werden im Browser gespeichert; zum Teilen den Link oder JSON-Export nutzen.</p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const MAX_MISTAKES = 4;
+  const STORE = "viererkette.puzzles.v1";
+  const COLORS = ["Gelb","Grün","Blau","Lila"];
+
+  const SAMPLE = {
+    id:"sample", title:"Beispielrätsel", groups:[
+      {name:"Deutsche Bundesländer", words:["Hessen","Sachsen","Bayern","Bremen"]},
+      {name:"Brotsorten", words:["Roggen","Toast","Brezel","Fladen"]},
+      {name:"Zusammen mit „Feuer“ ein Wort", words:["Werk","Zeug","Wehr","Stelle"]},
+      {name:"Mit Farbe: ___ Wein", words:["Rot","Weiß","Rosé","Glüh"]}
+    ]
+  };
+
+  const $ = s => document.querySelector(s);
+  const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),1800); };
+  const shuffled = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const uid = () => Math.random().toString(36).slice(2,9);
+
+  // ---------- storage ----------
+  const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch { return []; } };
+  const persist = list => { try { localStorage.setItem(STORE, JSON.stringify(list)); } catch { toast("Speichern nicht möglich"); } };
+  let puzzles = load();
+  let sharedPuzzle = null;
+  const allPuzzles = () => [...(sharedPuzzle?[sharedPuzzle]:[]), ...puzzles, SAMPLE];
+
+  // ---------- share link encoding (UTF-8 safe) ----------
+  const enc = obj => btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const dec = str => { str=str.replace(/-/g,"+").replace(/_/g,"/"); while(str.length%4) str+="="; return JSON.parse(decodeURIComponent(escape(atob(str)))); };
+
+  function validPuzzle(p){
+    return p && Array.isArray(p.groups) && p.groups.length===4 &&
+      p.groups.every(g => g && typeof g.name==="string" && Array.isArray(g.words) && g.words.length===4 && g.words.every(w=>typeof w==="string"));
+  }
+
+  // ---------- game ----------
+  let cur = null, tiles = [], selected = new Set(), solved = [], mistakes = 0, tried = new Set(), over = false;
+
+  function startGame(p){
+    cur = p; over=false; mistakes=0; solved=[]; selected.clear(); tried.clear();
+    tiles = shuffled(p.groups.flatMap((g,gi)=>g.words.map(w=>({word:w.trim(),g:gi}))));
+    $("#msg").textContent="";
+    render();
+  }
+
+  function render(){
+    const sEl = $("#solved"); sEl.innerHTML="";
+    sEl.style.display="grid"; sEl.style.gap="8px"; sEl.style.marginBottom = solved.length? "8px":"0";
+    solved.forEach(gi=>{
+      const g=cur.groups[gi], d=document.createElement("div");
+      d.className="group g"+gi;
+      d.innerHTML=`<b></b><span></span>`;
+      d.querySelector("b").textContent=g.name;
+      d.querySelector("span").textContent=g.words.join(", ");
+      sEl.appendChild(d);
+    });
+    const tEl=$("#tiles"); tEl.innerHTML="";
+    const remaining = tiles.filter(t=>!solved.includes(t.g));
+    remaining.forEach(t=>{
+      const b=document.createElement("button");
+      b.className="tile"+(selected.has(t.word)?" sel":"");
+      b.textContent=t.word;
+      b.onclick=()=>{ if(over) return;
+        if(selected.has(t.word)) selected.delete(t.word);
+        else if(selected.size<4) selected.add(t.word);
+        render(); };
+      tEl.appendChild(b);
+    });
+    const dots=$("#dots"); dots.innerHTML="";
+    for(let i=0;i<MAX_MISTAKES;i++){ const d=document.createElement("span"); d.className="dot"+(i<MAX_MISTAKES-mistakes?"":" off"); dots.appendChild(d); }
+    $("#submit").disabled = over || selected.size!==4;
+    $("#deselect").disabled = over || selected.size===0;
+    $("#shuffle").disabled = over;
+  }
+
+  function submit(){
+    if(selected.size!==4||over) return;
+    const picks=[...selected].sort();
+    const key=picks.join("|");
+    if(tried.has(key)){ $("#msg").textContent="Diese Auswahl hast du schon probiert."; return; }
+    tried.add(key);
+    const picked = tiles.filter(t=>selected.has(t.word));
+    const counts = {};
+    picked.forEach(t=>counts[t.g]=(counts[t.g]||0)+1);
+    const best = Math.max(...Object.values(counts));
+    if(best===4){
+      solved.push(picked[0].g); selected.clear(); $("#msg").textContent="";
+      if(solved.length===4) finish(true);
+    } else {
+      mistakes++;
+      $("#msg").textContent = best===3 ? "Fast – nur eins daneben!" : "Leider falsch.";
+      document.querySelectorAll(".tile.sel").forEach(el=>el.classList.add("shake"));
+      if(mistakes>=MAX_MISTAKES){ finish(false); }
+    }
+    setTimeout(render, best===4?0:400);
+  }
+
+  function finish(win){
+    over=true; selected.clear();
+    if(win){ $("#msg").textContent = mistakes===0 ? "Perfekt! 🎉" : "Geschafft! 🎉"; return; }
+    $("#msg").textContent="Verloren – hier die Lösung:";
+    [0,1,2,3].forEach(gi=>{ if(!solved.includes(gi)) solved.push(gi); });
+  }
+
+  function fillSelect(selectedId){
+    const sel=$("#puzzleSelect"); sel.innerHTML="";
+    allPuzzles().forEach(p=>{ const o=document.createElement("option"); o.value=p.id; o.textContent=p.title||"Ohne Titel"; sel.appendChild(o); });
+    if(selectedId) sel.value=selectedId;
+  }
+
+  $("#puzzleSelect").onchange = e => startGame(allPuzzles().find(p=>p.id===e.target.value));
+  $("#restart").onclick = () => startGame(cur);
+  $("#shuffle").onclick = () => { tiles=shuffled(tiles); render(); };
+  $("#deselect").onclick = () => { selected.clear(); render(); };
+  $("#submit").onclick = submit;
+
+  // ---------- editor ----------
+  let editing = null; // puzzle being edited
+  const blank = () => ({id:uid(), title:"", groups:[0,1,2,3].map(()=>({name:"",words:["","","",""]}))});
+
+  function buildEditor(p){
+    editing = JSON.parse(JSON.stringify(p));
+    $("#eTitle").value = editing.title||"";
+    const box=$("#groupsEditor"); box.innerHTML="";
+    editing.groups.forEach((g,gi)=>{
+      const c=document.createElement("div"); c.className="card";
+      c.innerHTML=`<h3><span class="swatch g${gi}"></span>Gruppe ${gi+1} (${COLORS[gi]})</h3>
+        <label class="l">Verbindung / Kategorie</label>
+        <input type="text" data-g="${gi}" data-f="name" placeholder="z. B. Brotsorten">
+        <div class="words"></div>`;
+      c.querySelector('[data-f="name"]').value=g.name;
+      const w=c.querySelector(".words");
+      g.words.forEach((word,wi)=>{
+        const i=document.createElement("input"); i.type="text"; i.placeholder=`Begriff ${wi+1}`;
+        i.value=word; i.dataset.g=gi; i.dataset.w=wi; w.appendChild(i);
+      });
+      box.appendChild(c);
+    });
+    renderSaved();
+  }
+
+  function readEditor(){
+    editing.title=$("#eTitle").value.trim();
+    document.querySelectorAll("#groupsEditor input").forEach(i=>{
+      const g=+i.dataset.g;
+      if(i.dataset.f==="name") editing.groups[g].name=i.value.trim();
+      else editing.groups[g].words[+i.dataset.w]=i.value.trim();
+    });
+    return editing;
+  }
+
+  function check(p){
+    if(!p.title) return "Bitte einen Titel eingeben.";
+    for(const [i,g] of p.groups.entries()){
+      if(!g.name) return `Gruppe ${i+1}: Verbindung fehlt.`;
+      if(g.words.some(w=>!w)) return `Gruppe ${i+1}: Es fehlen Begriffe.`;
+    }
+    const all=p.groups.flatMap(g=>g.words.map(w=>w.toLowerCase()));
+    const dup=all.find((w,i)=>all.indexOf(w)!==i);
+    if(dup) return `Der Begriff „${dup}“ kommt doppelt vor.`;
+    return null;
+  }
+
+  function savePuzzle(){
+    const p=readEditor(); const err=check(p);
+    if(err){ toast(err); return null; }
+    const i=puzzles.findIndex(x=>x.id===p.id);
+    if(i>=0) puzzles[i]=p; else puzzles.push(p);
+    persist(puzzles); renderSaved(); toast("Gespeichert"); return p;
+  }
+
+  function renderSaved(){
+    const el=$("#savedList"); el.innerHTML="";
+    if(!puzzles.length){ el.innerHTML='<div class="hint">Noch keine eigenen Rätsel.</div>'; return; }
+    puzzles.forEach(p=>{
+      const row=document.createElement("div"); row.className="list-item";
+      row.innerHTML=`<span></span><span style="display:flex;gap:6px"><button class="btn" data-a="edit">Bearbeiten</button><button class="btn" data-a="play">Spielen</button><button class="btn" data-a="del">Löschen</button></span>`;
+      row.firstChild.textContent=p.title;
+      row.querySelector('[data-a="edit"]').onclick=()=>buildEditor(p);
+      row.querySelector('[data-a="play"]').onclick=()=>{ show("play"); fillSelect(p.id); startGame(p); };
+      row.querySelector('[data-a="del"]').onclick=()=>{ if(confirm(`„${p.title}“ löschen?`)){ puzzles=puzzles.filter(x=>x.id!==p.id); persist(puzzles); renderSaved(); if(editing&&editing.id===p.id) buildEditor(blank()); } };
+      el.appendChild(row);
+    });
+  }
+
+  $("#save").onclick = savePuzzle;
+  $("#newPuzzle").onclick = () => buildEditor(blank());
+  $("#testPlay").onclick = () => { const p=savePuzzle(); if(p){ show("play"); fillSelect(p.id); startGame(p); } };
+  $("#copyLink").onclick = async () => {
+    const p=readEditor(); const err=check(p); if(err){ toast(err); return; }
+    const url=location.origin+location.pathname+"#p="+enc({title:p.title,groups:p.groups});
+    try{ await navigator.clipboard.writeText(url); toast("Link kopiert"); }
+    catch{ prompt("Link kopieren:",url); }
+  };
+  $("#exportJson").onclick = () => {
+    const blob=new Blob([JSON.stringify(puzzles,null,2)],{type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="viererkette-raetsel.json"; a.click();
+  };
+  $("#importJson").onclick = () => $("#importFile").click();
+  $("#importFile").onchange = async e => {
+    const f=e.target.files[0]; if(!f) return;
+    try{
+      let data=JSON.parse(await f.text()); if(!Array.isArray(data)) data=[data];
+      const ok=data.filter(validPuzzle).map(p=>({id:uid(),title:p.title||"Importiert",groups:p.groups}));
+      puzzles.push(...ok); persist(puzzles); renderSaved(); toast(`${ok.length} Rätsel importiert`);
+    }catch{ toast("Ungültige Datei"); }
+    e.target.value="";
+  };
+
+  // ---------- navigation ----------
+  function show(which){
+    $("#play").classList.toggle("hidden",which!=="play");
+    $("#edit").classList.toggle("hidden",which!=="edit");
+    $("#navPlay").classList.toggle("active",which==="play");
+    $("#navEdit").classList.toggle("active",which==="edit");
+  }
+  $("#navPlay").onclick=()=>{ show("play"); fillSelect(cur&&cur.id); };
+  $("#navEdit").onclick=()=>{ show("edit"); if(!editing) buildEditor(blank()); };
+
+  // ---------- init ----------
+  let start = SAMPLE;
+  const m = location.hash.match(/^#p=(.+)$/);
+  if(m){
+    try{ const p=dec(m[1]); if(validPuzzle(p)){ sharedPuzzle={id:"shared",title:p.title||"Geteiltes Rätsel",groups:p.groups}; start=sharedPuzzle; } }catch{}
+  } else if(puzzles.length){ start=puzzles[puzzles.length-1]; }
+  fillSelect(start.id);
+  startGame(start);
+})();
+</script>
+</body>
+</html>
