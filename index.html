@@ -1,353 +1,3172 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Viererkette</title>
-<style>
-  :root{
-    --bg:#f6f4ef; --fg:#1d1d1f; --tile:#e9e5db; --tile-sel:#3b3b3f; --tile-sel-fg:#fff;
-    --c0:#f4d35e; --c1:#7bc47f; --c2:#6fa8dc; --c3:#a98bd6; --muted:#6b6b70; --card:#fff; --line:#d8d3c6;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{--bg:#18181b;--fg:#f2f2f2;--tile:#2b2b30;--tile-sel:#eee;--tile-sel-fg:#18181b;--muted:#9a9aa2;--card:#222226;--line:#3a3a40}
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-  header h1{margin:0;font-size:1.3rem;letter-spacing:.02em}
-  nav{display:flex;gap:8px;flex-wrap:wrap}
-  button,select{font:inherit;color:inherit}
-  .btn{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
-  .btn:hover{border-color:var(--fg)}
-  .btn.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-  .btn:disabled{opacity:.4;cursor:default}
-  .btn.active{background:var(--fg);color:var(--bg)}
-  main{max-width:640px;margin:0 auto;padding:16px}
-  .hidden{display:none!important}
-  .picker{display:flex;gap:8px;align-items:center;margin-bottom:12px}
-  .picker select{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
-  .hint{text-align:center;color:var(--muted);margin:8px 0 12px}
-  .board{display:grid;gap:8px}
-  .row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .group{grid-column:1/-1;border-radius:10px;padding:12px 8px;text-align:center;animation:pop .35s ease}
-  .group b{display:block;text-transform:uppercase;font-size:.85rem;letter-spacing:.04em}
-  .group span{font-size:.95rem}
-  .g0{background:var(--c0);color:#222}.g1{background:var(--c1);color:#222}
-  .g2{background:var(--c2);color:#222}.g3{background:var(--c3);color:#222}
-  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .tile{background:var(--tile);border:0;border-radius:10px;min-height:68px;padding:6px;cursor:pointer;
-        font-weight:700;font-size:clamp(.72rem,2.9vw,1rem);text-transform:uppercase;word-break:break-word;hyphens:auto;
-        display:flex;align-items:center;justify-content:center;text-align:center;transition:transform .1s}
-  .tile:active{transform:scale(.96)}
-  .tile.sel{background:var(--tile-sel);color:var(--tile-sel-fg)}
-  .tile.shake{animation:shake .4s}
-  .status{display:flex;justify-content:center;align-items:center;gap:8px;margin:16px 0;color:var(--muted)}
-  .dot{width:14px;height:14px;border-radius:50%;background:var(--fg)}
-  .dot.off{background:var(--line)}
-  .actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-  .msg{min-height:1.6em;text-align:center;font-weight:600;margin:8px 0}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-  .card h3{margin:0 0 8px;font-size:.95rem;display:flex;align-items:center;gap:8px}
-  .swatch{width:16px;height:16px;border-radius:4px;display:inline-block}
-  input[type=text]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
-  .words{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
-  label.l{font-size:.8rem;color:var(--muted);display:block;margin:0 0 4px}
-  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-  .list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
-  .list-item:last-child{border:0}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s}
-  .toast.show{opacity:1}
-  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unsere Rätselreise – Vom 28. Dezember bis zum 2. Februar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF6F0',
+            paper: '#F3ECE1',
+            berry: '#8B263E',
+            berryDark: '#6E1B2F',
+            berryLight: '#FDF2F4',
+            pine: '#2D5A4C',
+            pineLight: '#EBF3F0',
+            gold: '#D4A359',
+            goldLight: '#FBF5E8',
+            ink: '#231F20'
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #231F20;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-image: radial-gradient(#E6DDD0 0.8px, transparent 0.8px);
+      background-size: 22px 22px;
+      overflow-x: hidden;
+    }
+
+    .font-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    /* Tactile Scrabble Tile */
+    .scrabble-tile {
+      background: linear-gradient(145deg, #FFFDF7 0%, #F3E6C8 100%);
+      border: 1px solid #D8C39E;
+      box-shadow: 0 3px 0 #C4AA7D, 0 4px 8px rgba(35, 31, 32, 0.12);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      user-select: none;
+    }
+    .scrabble-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 #C4AA7D, 0 7px 12px rgba(35, 31, 32, 0.16);
+    }
+    .scrabble-tile:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #C4AA7D;
+    }
+
+    .scrabble-rack {
+      background: linear-gradient(180deg, #8D5B3C 0%, #6D4329 75%, #55321D 100%);
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.2), 0 8px 18px rgba(55, 32, 18, 0.22);
+      border-bottom: 6px solid #472815;
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(139, 38, 62, 0.25); }
+      50% { box-shadow: 0 0 0 8px rgba(139, 38, 62, 0); }
+    }
+    .active-card-glow {
+      animation: pulseGlow 2.6s infinite;
+    }
+
+    @keyframes goldGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 163, 89, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(212, 163, 89, 0); }
+    }
+    .birthday-card-glow {
+      animation: goldGlow 2.8s infinite;
+    }
+
+    /* Wordle flip feel */
+    .wordle-cell {
+      transition: transform 0.18s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3ECE1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C9BBAE;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8B263E;
+    }
+  </style>
 </head>
-<body>
-<header>
-  <h1>Viererkette</h1>
-  <nav>
-    <button class="btn active" id="navPlay">Spielen</button>
-    <button class="btn" id="navEdit">Rätsel erstellen</button>
-  </nav>
-</header>
+<body class="min-h-screen flex flex-col selection:bg-berry selection:text-white">
 
-<main>
-  <!-- PLAY -->
-  <section id="play">
-    <div class="picker">
-      <select id="puzzleSelect"></select>
-      <button class="btn" id="restart">Neu starten</button>
-    </div>
-    <p class="hint">Finde vier Gruppen mit je vier zusammengehörigen Begriffen.</p>
-    <div class="board">
-      <div id="solved"></div>
-      <div class="tiles" id="tiles"></div>
-    </div>
-    <div class="msg" id="msg"></div>
-    <div class="status">Fehlversuche übrig: <span id="dots" style="display:flex;gap:6px"></span></div>
-    <div class="actions">
-      <button class="btn" id="shuffle">Mischen</button>
-      <button class="btn" id="deselect">Auswahl aufheben</button>
-      <button class="btn primary" id="submit">Bestätigen</button>
-    </div>
-  </section>
+  <!-- Embedded Gift Configuration Data (populated cleanly during standalone Gift HTML Export) -->
+  <script id="embedded-gift-data" type="application/json">{}</script>
 
-  <!-- EDITOR -->
-  <section id="edit" class="hidden">
-    <div class="card">
-      <label class="l" for="eTitle">Titel des Rätsels</label>
-      <input type="text" id="eTitle" placeholder="z. B. Rätsel vom 20.10.">
-    </div>
-    <div id="groupsEditor"></div>
-    <div class="toolbar">
-      <button class="btn primary" id="save">Speichern</button>
-      <button class="btn" id="testPlay">Speichern &amp; spielen</button>
-      <button class="btn" id="copyLink">Link zum Teilen kopieren</button>
-      <button class="btn" id="newPuzzle">Neues Rätsel</button>
-    </div>
-    <div class="card">
-      <h3>Gespeicherte Rätsel</h3>
-      <div id="savedList"></div>
-      <div class="toolbar">
-        <button class="btn" id="exportJson">Alle exportieren (JSON)</button>
-        <button class="btn" id="importJson">Importieren…</button>
-        <input type="file" id="importFile" accept="application/json" class="hidden">
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-md px-4"></div>
+
+  <!-- Creator Setup Banner (Hidden automatically when exported in Gift Mode) -->
+  <div id="creator-banner" class="bg-ink text-cream border-b border-gold/30 px-4 py-2.5 text-xs sm:text-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-gold text-ink uppercase tracking-wider">Ersteller-Ansicht</span>
+        <span id="creator-lock-status" class="text-cream/90">Test-Modus aktiv: Alle 19 Rätsel sind sofort spielbar.</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-toggle-lock-quick" type="button" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-cream font-medium transition">
+          Datums-Sperre testen
+        </button>
+        <button id="btn-open-editor-top" type="button" class="px-3 py-1 rounded-lg bg-berry hover:bg-berryDark text-white font-semibold transition flex items-center gap-1.5 shadow-sm">
+          <span>✎</span> Rätsel anpassen &amp; Geschenk exportieren
+        </button>
       </div>
     </div>
-    <p class="hint">Reihenfolge = Schwierigkeit: Gelb (leicht) bis Lila (schwer). Rätsel werden im Browser gespeichert; zum Teilen den Link oder JSON-Export nutzen.</p>
-  </section>
-</main>
-<div class="toast" id="toast"></div>
+  </div>
 
-<script>
-(() => {
-  const MAX_MISTAKES = 20;
-  const STORE = "viererkette.puzzles.v1";
-  const COLORS = ["Gelb","Grün","Blau","Lila"];
+  <!-- Main Header -->
+  <header class="pt-8 pb-6 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+      <div class="bg-white/90 backdrop-blur-sm border border-[#E6DDD0] rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
+        <!-- Decorative Corner Accents -->
+        <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-berry/5 pointer-events-none"></div>
+        <div class="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-gold/10 pointer-events-none"></div>
 
-  const SAMPLE = {
-    id:"sample", title:"Beispielrätsel", groups:[
-      {name:"Deutsche Bundesländer", words:["Hessen","Sachsen","Bayern","Bremen"]},
-      {name:"Brotsorten", words:["Roggen","Toast","Brezel","Fladen"]},
-      {name:"Zusammen mit „Feuer“ ein Wort", words:["Werk","Zeug","Wehr","Stelle"]},
-      {name:"Mit Farbe: ___ Wein", words:["Rot","Weiß","Rosé","Glüh"]}
-    ]
-  };
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-berryLight border border-berry/20 text-berry text-xs font-bold tracking-wide uppercase mb-3">
+              <span>✦</span> <span id="header-recipient-badge">Für meinen Lieblingsmenschen</span>
+            </div>
+            <h1 id="header-title" class="font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold text-ink leading-tight">
+              Unsere Rätselreise
+            </h1>
+            <p id="header-subtitle" class="mt-3 text-base sm:text-lg text-ink/75 leading-relaxed">
+              Vom 28. Dezember bis zu deinem Geburtstag am 2. Februar wartet alle zwei Tage ein kleines handgemachtes Worträtsel und eine persönliche Botschaft auf dich.
+            </p>
+          </div>
 
-  const $ = s => document.querySelector(s);
-  const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),1800); };
-  const shuffled = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
-  const uid = () => Math.random().toString(36).slice(2,9);
+          <!-- Status & Countdown Cards -->
+          <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 lg:min-w-[270px]">
+            <!-- Countdown Box -->
+            <div id="countdown-box" class="rounded-2xl bg-goldLight/80 border border-gold/40 px-5 py-3.5 flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-gold/25 text-ink flex items-center justify-center text-xl shrink-0">
+                🎂
+              </div>
+              <div>
+                <div class="text-xs uppercase tracking-wider font-bold text-ink/60">Geburtstags-Countdown</div>
+                <div id="countdown-text" class="font-editorial text-lg font-bold text-ink">Noch -- Tage bis zum 2. Feb.</div>
+              </div>
+            </div>
 
-  // ---------- storage ----------
-  const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch { return []; } };
-  const persist = list => { try { localStorage.setItem(STORE, JSON.stringify(list)); } catch { toast("Speichern nicht möglich"); } };
-  let puzzles = load();
-  let sharedPuzzle = null;
-  const allPuzzles = () => [...(sharedPuzzle?[sharedPuzzle]:[]), ...puzzles, SAMPLE];
+            <!-- Progress Box -->
+            <div class="rounded-2xl bg-pineLight/75 border border-pine/25 px-5 py-3.5">
+              <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-pine mb-1.5">
+                <span>Rätsel-Fortschritt</span>
+                <span id="progress-label">0 / 19 gelöst</span>
+              </div>
+              <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-pine/15">
+                <div id="progress-bar" class="h-full bg-pine rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
 
-  // ---------- share link encoding (UTF-8 safe) ----------
-  const enc = obj => btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-  const dec = str => { str=str.replace(/-/g,"+").replace(/_/g,"/"); while(str.length%4) str+="="; return JSON.parse(decodeURIComponent(escape(atob(str)))); };
+  <!-- Main Content Area (Calendar Grid OR Active Puzzle View) -->
+  <main class="flex-1 px-4 sm:px-6 lg:px-8 pb-14">
+    <div class="max-w-6xl mx-auto">
 
-  function validPuzzle(p){
-    return p && Array.isArray(p.groups) && p.groups.length===4 &&
-      p.groups.every(g => g && typeof g.name==="string" && Array.isArray(g.words) && g.words.length===4 && g.words.every(w=>typeof w==="string"));
-  }
+      <!-- VIEW 1: CALENDAR OVERVIEW -->
+      <section id="calendar-view">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 px-1">
+          <div>
+            <h2 class="font-editorial text-xl sm:text-2xl font-bold text-ink">Dein Rätsel-Kalender</h2>
+            <p id="calendar-subnote" class="text-sm text-ink/65">Wähle eine Station aus, um das Rätsel zu öffnen.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E5DEC9] text-ink/75">
+              <span class="w-2 h-2 rounded-full bg-berry"></span> Spielbereit
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E5DEC9] text-ink/75">
+              <span class="w-2 h-2 rounded-full bg-pine"></span> Gelöst
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E5DEC9] text-ink/75">
+              <span class="w-2 h-2 rounded-full bg-stone-400"></span> Noch verschlossen
+            </span>
+          </div>
+        </div>
 
-  // ---------- game ----------
-  let cur = null, tiles = [], selected = new Set(), solved = [], mistakes = 0, tried = new Set(), over = false;
+        <!-- 19 Cards Grid -->
+        <div id="riddle-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
 
-  function startGame(p){
-    cur = p; over=false; mistakes=0; solved=[]; selected.clear(); tried.clear();
-    tiles = shuffled(p.groups.flatMap((g,gi)=>g.words.map(w=>({word:w.trim(),g:gi}))));
-    $("#msg").textContent="";
-    render();
-  }
+      <!-- VIEW 2: ACTIVE PUZZLE STAGE -->
+      <section id="puzzle-view" class="hidden">
+        <!-- Top Navigation Bar inside Puzzle -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <button id="btn-back-calendar" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-paper border border-[#E2D9CC] text-ink font-semibold text-sm shadow-sm transition">
+            <span>←</span> Zurück zur Übersicht
+          </button>
 
-  function render(){
-    const sEl = $("#solved"); sEl.innerHTML="";
-    sEl.style.display="grid"; sEl.style.gap="8px"; sEl.style.marginBottom = solved.length? "8px":"0";
-    solved.forEach(gi=>{
-      const g=cur.groups[gi], d=document.createElement("div");
-      d.className="group g"+gi;
-      d.innerHTML=`<b></b><span></span>`;
-      d.querySelector("b").textContent=g.name;
-      d.querySelector("span").textContent=g.words.join(", ");
-      sEl.appendChild(d);
-    });
-    const tEl=$("#tiles"); tEl.innerHTML="";
-    const remaining = tiles.filter(t=>!solved.includes(t.g));
-    remaining.forEach(t=>{
-      const b=document.createElement("button");
-      b.className="tile"+(selected.has(t.word)?" sel":"");
-      b.textContent=t.word;
-      b.onclick=()=>{ if(over) return;
-        if(selected.has(t.word)) selected.delete(t.word);
-        else if(selected.size<4) selected.add(t.word);
-        render(); };
-      tEl.appendChild(b);
-    });
-    const dots=$("#dots"); dots.innerHTML="";
-    for(let i=0;i<MAX_MISTAKES;i++){ const d=document.createElement("span"); d.className="dot"+(i<MAX_MISTAKES-mistakes?"":" off"); dots.appendChild(d); }
-    $("#submit").disabled = over || selected.size!==4;
-    $("#deselect").disabled = over || selected.size===0;
-    $("#shuffle").disabled = over;
-  }
+          <div class="flex items-center gap-2">
+            <button id="btn-edit-this-riddle" type="button" class="hidden px-3.5 py-2 rounded-xl bg-ink/90 hover:bg-ink text-cream text-xs font-semibold transition">
+              ✎ Dieses Rätsel bearbeiten
+            </button>
+            <button id="btn-reset-this-riddle" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-paper border border-[#E2D9CC] text-ink/75 text-xs font-semibold transition">
+              ↺ Neu spielen
+            </button>
+          </div>
+        </div>
 
-  function submit(){
-    if(selected.size!==4||over) return;
-    const picks=[...selected].sort();
-    const key=picks.join("|");
-    if(tried.has(key)){ $("#msg").textContent="Diese Auswahl hast du schon probiert."; return; }
-    tried.add(key);
-    const picked = tiles.filter(t=>selected.has(t.word));
-    const counts = {};
-    picked.forEach(t=>counts[t.g]=(counts[t.g]||0)+1);
-    const best = Math.max(...Object.values(counts));
-    if(best===4){
-      solved.push(picked[0].g); selected.clear(); $("#msg").textContent="";
-      if(solved.length===4) finish(true);
-    } else {
-      mistakes++;
-      $("#msg").textContent = best===3 ? "Fast – nur eins daneben!" : "Leider falsch.";
-      document.querySelectorAll(".tile.sel").forEach(el=>el.classList.add("shake"));
-      if(mistakes>=MAX_MISTAKES){ finish(false); }
+        <!-- Puzzle Card Container -->
+        <div id="puzzle-stage-card" class="bg-white border border-[#E6DDD0] rounded-3xl p-5 sm:p-8 lg:p-10 shadow-sm max-w-3xl mx-auto">
+          <!-- Puzzle Header -->
+          <div class="text-center border-b border-[#EFE8DD] pb-5 mb-6">
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
+              <span id="stage-date-badge" class="px-3 py-1 rounded-full bg-paper text-ink/80 text-xs font-bold tracking-wide"></span>
+              <span id="stage-type-badge" class="px-3 py-1 rounded-full bg-berryLight text-berry text-xs font-bold tracking-wide"></span>
+            </div>
+            <h2 id="stage-title" class="font-editorial text-2xl sm:text-3xl font-bold text-ink"></h2>
+            <p id="stage-instruction" class="mt-1.5 text-sm text-ink/65"></p>
+          </div>
+
+          <!-- Dynamic Game Engine Mount -->
+          <div id="game-mount" class="min-h-[260px]"></div>
+
+          <!-- Post-Solve Personal Love Note / Keepsake Card -->
+          <div id="reward-card" class="hidden mt-8 pt-6 border-t-2 border-dashed border-gold/50 animate-pop">
+            <div id="reward-inner" class="rounded-2xl bg-gradient-to-br from-[#FFFDF9] via-[#FCF5E8] to-[#FDF2F4] border border-gold/50 p-6 sm:p-8 shadow-sm relative overflow-hidden">
+              <div class="flex items-center gap-2.5 text-berry font-bold text-xs uppercase tracking-widest mb-2">
+                <span>💌</span>
+                <span id="reward-kicker">Persönliche Botschaft für dich</span>
+              </div>
+              <h3 id="reward-headline" class="font-editorial text-2xl font-bold text-ink mb-3"></h3>
+              <p id="reward-message" class="text-base sm:text-lg text-ink/85 leading-relaxed whitespace-pre-line font-serif"></p>
+              <div class="mt-5 pt-4 border-t border-gold/30 flex flex-wrap items-center justify-between gap-3">
+                <span id="reward-signature" class="font-editorial italic text-sm text-berry font-semibold"></span>
+                <button id="btn-reward-back" type="button" class="px-4 py-2 rounded-xl bg-berry hover:bg-berryDark text-white text-sm font-semibold transition shadow-sm">
+                  Weiter im Kalender →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer with Discreet Editor Access -->
+  <footer class="border-t border-[#E6DDD0] bg-white/60 py-6 px-4 text-center text-xs text-ink/60">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>
+        Mit ganz viel Liebe gemacht <span class="text-berry">♥</span> • <span id="footer-signature">Unsere Rätselreise 2026/2027</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button id="btn-footer-editor" type="button" class="underline decoration-dotted hover:text-berry transition">
+          Rätsel-Editor &amp; Einstellungen
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PIN PROMPT MODAL (Used when Creator PIN is set) -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-xl border border-[#E6DDD0] animate-pop">
+      <h3 class="font-editorial text-xl font-bold text-ink mb-1">Ersteller-PIN eingeben</h3>
+      <p class="text-sm text-ink/65 mb-4">Dieser Bereich enthält Lösungen und den Editor – damit keine Überraschung verraten wird.</p>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="PIN eingeben..." class="w-full px-4 py-3 rounded-xl border border-[#D8CFC2] focus:outline-none focus:border-berry text-center text-lg tracking-widest font-bold mb-3">
+      <p id="pin-error" class="text-xs text-red-600 font-semibold mb-3 hidden">Die eingegebene PIN stimmt nicht überein.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-pin-cancel" type="button" class="px-4 py-2 rounded-xl bg-paper hover:bg-[#E8DFD1] text-ink text-sm font-semibold">Abbrechen</button>
+        <button id="btn-pin-submit" type="button" class="px-4 py-2 rounded-xl bg-berry hover:bg-berryDark text-white text-sm font-semibold">Entsperren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL (No browser alert/confirm!) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-xl border border-[#E6DDD0] animate-pop">
+      <h3 id="confirm-title" class="font-editorial text-xl font-bold text-ink mb-2">Bestätigen</h3>
+      <p id="confirm-text" class="text-sm text-ink/75 mb-6 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2.5 rounded-xl bg-paper hover:bg-[#E8DFD1] text-ink text-sm font-semibold">Abbrechen</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2.5 rounded-xl bg-berry hover:bg-berryDark text-white text-sm font-semibold">Ja, ausführen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPREHENSIVE VISUAL EDITOR MODAL -->
+  <div id="editor-modal" class="fixed inset-0 z-40 hidden bg-ink/65 backdrop-blur-xs overflow-y-auto">
+    <div class="min-h-full flex items-start justify-center p-2 sm:p-6">
+      <div class="bg-cream rounded-3xl w-full max-w-6xl shadow-2xl border border-[#E2D9CC] overflow-hidden my-2 sm:my-4 flex flex-col max-h-[94vh]">
+
+        <!-- Editor Top Header -->
+        <div class="bg-ink text-cream px-5 sm:px-7 py-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div>
+            <div class="text-[11px] uppercase tracking-widest text-gold font-bold">Rätsel-Werkstatt &amp; Geschenk-Export</div>
+            <h2 class="font-editorial text-xl sm:text-2xl font-bold">Deine persönliche Rätselreise gestalten</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-export-gift-top" type="button" class="px-4 py-2 rounded-xl bg-gold hover:bg-[#dfae62] text-ink font-bold text-xs sm:text-sm transition shadow-sm flex items-center gap-1.5">
+              <span>🎁</span> Fertige Geschenk-HTML herunterladen
+            </button>
+            <button id="btn-close-editor" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream text-xs sm:text-sm font-semibold transition">
+              Schließen ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Editor Tabs Navigation -->
+        <div class="bg-paper border-b border-[#E2D9CC] px-5 sm:px-7 py-2.5 flex flex-wrap items-center gap-2 shrink-0">
+          <button data-editor-tab="riddles" class="editor-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-berry text-white transition">
+            1. Alle Rätsel bearbeiten (<span id="editor-riddle-count">19</span>)
+          </button>
+          <button data-editor-tab="settings" class="editor-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-ink/75 hover:text-ink transition">
+            2. Begrüßung &amp; Datums-Sperre
+          </button>
+          <button data-editor-tab="export" class="editor-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-ink/75 hover:text-ink transition">
+            3. Geschenk-Export &amp; Backup
+          </button>
+          <span id="autosave-indicator" class="ml-auto text-xs text-pine font-semibold hidden sm:inline">✓ Automatisch gespeichert</span>
+        </div>
+
+        <!-- Editor Scrollable Body -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-7">
+
+          <!-- TAB 1: RIDDLES EDITOR -->
+          <div id="editor-panel-riddles" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Sidebar: List of 19 Riddles -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-[#E6DDD0] p-3.5 flex flex-col max-h-[340px] lg:max-h-[68vh]">
+              <div class="flex items-center justify-between px-1 pb-2.5 mb-2 border-b border-[#EFE8DD]">
+                <span class="text-xs font-bold uppercase tracking-wider text-ink/60">Station wählen</span>
+                <button id="btn-add-riddle" type="button" class="px-2.5 py-1 rounded-lg bg-pineLight text-pine hover:bg-pine hover:text-white text-xs font-bold transition">
+                  + Station
+                </button>
+              </div>
+              <div id="editor-riddle-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Right Form: Selected Riddle Details -->
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-[#E6DDD0] p-5 sm:p-6 space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EFE8DD]">
+                <div>
+                  <span id="ed-riddle-badge" class="text-xs font-bold uppercase tracking-wider text-berry">Station #1</span>
+                  <h3 id="ed-riddle-heading" class="font-editorial text-xl font-bold text-ink">Rätsel bearbeiten</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="btn-test-this-riddle" type="button" class="px-3.5 py-2 rounded-xl bg-pine hover:bg-[#23473C] text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                    <span>▶</span> Sofort testen
+                  </button>
+                  <button id="btn-delete-riddle" type="button" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
+                    Löschen
+                  </button>
+                </div>
+              </div>
+
+              <!-- Metadata Fields -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">Titel der Station</label>
+                  <input id="ed-title" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8CFC2] focus:outline-none focus:border-berry text-sm font-semibold" placeholder="z.B. Unser Jahresausklang">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">Aktiv ab (Startdatum)</label>
+                  <input id="ed-start-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8CFC2] focus:outline-none focus:border-berry text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">Aktiv bis (Enddatum)</label>
+                  <input id="ed-end-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8CFC2] focus:outline-none focus:border-berry text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">Spiel-Typ auswählen</label>
+                  <select id="ed-type" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8CFC2] focus:outline-none focus:border-berry text-sm font-semibold bg-white">
+                    <option value="viererkette">Viererkette (Spiegel-Stil 4×4 Gruppen)</option>
+                    <option value="wordle">Wort-Duell (Deutsches Wordle, 4–10 Buchst.)</option>
+                    <option value="scrabble">Scrabble-Bänkchen (Wort-Atelier mit Steinen)</option>
+                    <option value="wortkette">Wort-Kette (4er Komposita-Kette)</option>
+                  </select>
+                </div>
+                <div class="flex items-center pt-5">
+                  <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                    <input id="ed-is-birthday" type="checkbox" class="w-4 h-4 accent-berry rounded">
+                    <span class="text-sm font-semibold text-ink">🎂 Geburtstags-Finale (Gold-Design &amp; Konfetti)</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Dynamic Game-Specific Form Fields -->
+              <div id="ed-game-fields" class="p-4 sm:p-5 rounded-2xl bg-cream/75 border border-[#E6DDD0] space-y-4">
+                <!-- Rendered dynamically according to game type -->
+              </div>
+
+              <!-- Personal Reward Message after Solving -->
+              <div class="p-4 sm:p-5 rounded-2xl bg-berryLight/60 border border-berry/20 space-y-3">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold uppercase tracking-wider text-berry">💌 Persönliche Botschaft nach dem Lösen</label>
+                  <span class="text-[11px] text-ink/55">Erscheint als Liebesbrief-Karte nach dem Sieg</span>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-ink/70 mb-1">Überschrift der Botschaft</label>
+                  <input id="ed-reward-title" type="text" class="w-full px-3.5 py-2 rounded-xl border border-[#D8CFC2] bg-white focus:outline-none focus:border-berry text-sm font-semibold" placeholder="z.B. Geschafft, mein Schatz!">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-ink/70 mb-1">Dein Text (Erinnerung, Kompliment, Insider oder kleiner Gutschein)</label>
+                  <textarea id="ed-reward-message" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8CFC2] bg-white focus:outline-none focus:border-berry text-sm leading-relaxed" placeholder="Schreibe hier deine persönliche Nachricht..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: GENERAL SETTINGS -->
+          <div id="editor-panel-settings" class="hidden max-w-3xl mx-auto bg-white rounded-2xl border border-[#E6DDD0] p-6 sm:p-8 space-y-6">
+            <div>
+              <h3 class="font-editorial text-2xl font-bold text-ink">Allgemeine Einstellungen</h3>
+              <p class="text-sm text-ink/65 mt-1">Passe die Widmung im Kopfbereich, deine Unterschrift und die Datums-Sperre an.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">Widmungs-Plakette oben</label>
+                <input id="set-recipient" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8CFC2] text-sm" placeholder="Für meinen Lieblingsmenschen">
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">Deine Unterschrift unter Botschaften</label>
+                <input id="set-signature" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8CFC2] text-sm" placeholder="In Liebe, dein ...">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">Haupttitel der Seite</label>
+                <input id="set-title" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8CFC2] text-sm font-semibold" placeholder="Unsere Rätselreise">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">Begrüßungstext unter dem Titel</label>
+                <textarea id="set-subtitle" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8CFC2] text-sm"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">Geburtstags-Datum (für Countdown)</label>
+                <input id="set-birthday-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8CFC2] text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-ink/70 mb-1">Optionale Ersteller-PIN (Schutz vor Spoilern)</label>
+                <input id="set-pin" type="text" maxlength="12" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D8CFC2] text-sm" placeholder="z.B. 2802 (leer = ohne PIN)">
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-paper border border-[#E2D9CC] space-y-3">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input id="set-datelock" type="checkbox" class="mt-1 w-4 h-4 accent-berry">
+                <div>
+                  <div class="font-bold text-sm text-ink">Datums-Sperre aktivieren (Echter Kalender-Modus)</div>
+                  <div class="text-xs text-ink/70 mt-0.5">Wenn aktiviert, öffnen sich Rätsel erst ab ihrem jeweiligen Startdatum. Beim Exportieren als Geschenk-HTML wird diese Datums-Sperre automatisch eingeschaltet!</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 cursor-pointer pt-2 border-t border-[#E2D9CC]">
+                <input id="set-giftmode" type="checkbox" class="mt-1 w-4 h-4 accent-berry">
+                <div>
+                  <div class="font-bold text-sm text-ink">Geschenk-Ansicht aktivieren (Schwarze Ersteller-Leiste oben ausblenden)</div>
+                  <div class="text-xs text-ink/70 mt-0.5">Blendet die obere Bearbeitungsleiste aus, sodass deine Freundin nur den schönen Kalender sieht. Den Editor erreichst du weiterhin dezent ganz unten in der Fußzeile.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- TAB 3: EXPORT & BACKUP -->
+          <div id="editor-panel-export" class="hidden max-w-3xl mx-auto space-y-6">
+            <!-- Primary Gift HTML Download Card -->
+            <div class="bg-gradient-to-br from-white via-[#FFFDF8] to-goldLight rounded-3xl border-2 border-gold p-6 sm:p-8 shadow-sm">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/25 text-ink text-xs font-bold uppercase tracking-wider mb-3">
+                🎁 Empfohlen für Weihnachten
+              </div>
+              <h3 class="font-editorial text-2xl font-bold text-ink">Fertige Geschenk-Datei (.html) herunterladen</h3>
+              <p class="text-sm text-ink/75 mt-2 leading-relaxed">
+                Mit einem Klick erzeugst du eine einzige, komplett eigenständige HTML-Datei (<strong>Raetselreise_Geschenk.html</strong>), in der alle deine 19 angepassten Rätsel und Liebesbotschaften fest eingebaut sind:
+              </p>
+              <ul class="mt-3 space-y-1.5 text-sm text-ink/80">
+                <li>✓ <strong>Datums-Sperre &amp; Geschenk-Ansicht</strong> werden in der heruntergeladenen Datei automatisch aktiviert.</li>
+                <li>✓ <strong>Alle Spielstände werden auf 0 gesetzt</strong>, damit sie frisch starten kann (auch wenn du vorher fleißig getestet hast).</li>
+                <li>✓ Funktioniert auf jedem Smartphone, Tablet oder Laptop im Browser – du kannst ihr die Datei schicken, auf einen USB-Stick legen oder kostenlos hosten.</li>
+              </ul>
+              <div class="mt-6">
+                <button id="btn-export-gift-main" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-berry hover:bg-berryDark text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
+                  <span>🎁</span> Jetzt „Raetselreise_Geschenk.html“ herunterladen
+                </button>
+              </div>
+            </div>
+
+            <!-- Secondary JSON Backup & Reset -->
+            <div class="bg-white rounded-2xl border border-[#E6DDD0] p-6 space-y-4">
+              <h4 class="font-editorial text-lg font-bold text-ink">Zwischenspeicher (JSON-Backup) &amp; Zurücksetzen</h4>
+              <p class="text-xs text-ink/65">Deine Änderungen werden automatisch in diesem Browser gespeichert. Zusätzlich kannst du deine Konfiguration als JSON-Datei sichern oder wieder einlesen.</p>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <button id="btn-export-json" type="button" class="px-4 py-2.5 rounded-xl bg-paper hover:bg-[#E8DFD1] text-ink text-xs font-bold transition">
+                  ⬇ JSON-Backup speichern
+                </button>
+                <label class="px-4 py-2.5 rounded-xl bg-paper hover:bg-[#E8DFD1] text-ink text-xs font-bold transition cursor-pointer">
+                  ⬆ JSON-Backup laden
+                  <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
+                </label>
+                <button id="btn-reset-progress-all" type="button" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold transition">
+                  ↺ Alle Gelöst-Häkchen zurücksetzen
+                </button>
+                <button id="btn-restore-defaults" type="button" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition">
+                  Original-Vorlage (19 Rätsel) wiederherstellen
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       UNSERE RÄTSELREISE – COMPLETE APPLICATION & 4 GERMAN WORD GAME ENGINES
+       Schedule: Dec 28, 2026 – Feb 2, 2027 (19 Stations, 2-day rhythm + Finale)
+       ========================================================================= */
+
+    const STORAGE_CONFIG_KEY = 'raetselreise_config_v1';
+    const STORAGE_PROGRESS_KEY = 'raetselreise_progress_v1';
+
+    // Authentic German Scrabble Letter Values
+    const SCRABBLE_POINTS = {
+      'E': 1, 'N': 1, 'S': 1, 'I': 1, 'R': 1, 'T': 1, 'U': 1, 'A': 1, 'D': 1,
+      'H': 2, 'G': 2, 'L': 2, 'O': 2,
+      'M': 3, 'B': 3, 'W': 3, 'Z': 3,
+      'C': 4, 'F': 4, 'K': 4, 'P': 4,
+      'Ä': 6, 'J': 6, 'Ü': 6, 'V': 6,
+      'Ö': 8, 'X': 8,
+      'Q': 10, 'Y': 10
+    };
+
+    const GAME_TYPE_META = {
+      viererkette: {
+        label: 'Viererkette',
+        icon: '❖',
+        badgeClass: 'bg-berryLight text-berry border-berry/20',
+        instruction: 'Finde die vier zusammengehörigen Vierergruppen unter den 16 Begriffen.'
+      },
+      wordle: {
+        label: 'Wort-Duell',
+        icon: '▦',
+        badgeClass: 'bg-pineLight text-pine border-pine/20',
+        instruction: 'Errate das gesuchte deutsche Wort. Grün = richtiger Platz, Gold = im Wort vorhanden.'
+      },
+      scrabble: {
+        label: 'Scrabble-Bänkchen',
+        icon: '🀫',
+        badgeClass: 'bg-goldLight text-[#7B581C] border-gold/40',
+        instruction: 'Lege aus den Buchstabensteinen auf deinem Holz-Bänkchen das gesuchte Lösungswort.'
+      },
+      wortkette: {
+        label: 'Wort-Kette',
+        icon: '⛓',
+        badgeClass: 'bg-purple-50 text-purple-900 border-purple-200',
+        instruction: 'Ergänze die zwei fehlenden Brückenwörter, sodass jeweils zusammengesetzte Wörter entstehen.'
+      }
+    };
+
+    const VIERERKETTE_COLORS = [
+      { bg: 'bg-[#F8E7A2]', border: 'border-[#E2C867]', text: 'text-[#4A3B08]', label: 'Stufe 1 • Sonnig' },
+      { bg: 'bg-[#CBE6D4]', border: 'border-[#8FC4A3]', text: 'text-[#163C27]', label: 'Stufe 2 • Tannengrün' },
+      { bg: 'bg-[#CFE0F5]', border: 'border-[#94B8E4]', text: 'text-[#183456]', label: 'Stufe 3 • Winterblau' },
+      { bg: 'bg-[#EED0DC]', border: 'border-[#D49AB1]', text: 'text-[#58162C]', label: 'Stufe 4 • Beere' }
+    ];
+
+    /* -------------------------------------------------------------------------
+       DEFAULT CONFIGURATION & ALL 19 PRE-POPULATED GERMAN RIDDLES
+       ------------------------------------------------------------------------- */
+    function getDefaultData() {
+      return {
+        exportTimestamp: 0,
+        settings: {
+          recipientBadge: 'Für meinen Lieblingsmenschen',
+          title: 'Unsere Rätselreise',
+          subtitle: 'Vom 28. Dezember bis zu deinem Geburtstag am 2. Februar wartet alle zwei Tage ein kleines Worträtsel und eine persönliche Botschaft auf dich.',
+          signature: 'In Liebe, dein Schatz ♥',
+          birthdayDate: '2027-02-02',
+          dateLockEnabled: false, // Creator mode starts unlocked so all 19 can be tested immediately
+          giftMode: false,
+          creatorPin: ''
+        },
+        riddles: [
+          {
+            id: 1,
+            title: 'Zwischen den Jahren',
+            startDate: '2026-12-28',
+            endDate: '2026-12-29',
+            type: 'viererkette',
+            isBirthday: false,
+            data: {
+              categories: [
+                { name: 'Gemütlicher Winterabend zu zweit', words: ['DECKE', 'KERZE', 'TEE', 'SOFA'] },
+                { name: 'Dinge, die man aufschlägt', words: ['BUCH', 'EI', 'ZELT', 'KRAGEN'] },
+                { name: 'Deutsche Kosenamen', words: ['SCHATZ', 'LIEBLING', 'HERZBLATT', 'PERLE'] },
+                { name: '___-Kette (Wörter mit Kette)', words: ['VIERER', 'LICHTER', 'FAHRRAD', 'PERLEN'] }
+              ]
+            },
+            rewardTitle: 'Willkommen auf unserer Rätselreise!',
+            rewardMessage: 'Das erste Rätsel hast du schon mal mit Bravour gemeistert! Bis zu deinem Geburtstag am 2. Februar öffnet sich hier alle zwei Tage ein neues kleines Türchen für dich. Mach es dir gemütlich – heute Abend koche ich dir deinen Lieblingstee!'
+          },
+          {
+            id: 2,
+            title: 'Funkenflug zum Jahreswechsel',
+            startDate: '2026-12-30',
+            endDate: '2026-12-31',
+            type: 'wordle',
+            isBirthday: false,
+            data: {
+              word: 'FUNKEN',
+              maxAttempts: 6,
+              hint: 'Sie sprühen an Silvester am Himmel – und seit unserem ersten Treffen zwischen uns.'
+            },
+            rewardTitle: 'Auf ein wundervolles neues Jahr mit dir!',
+            rewardMessage: 'Mein schönster Moment in diesem Jahr warst ganz eindeutig du. Ich freue mich auf alles, was wir im neuen Jahr zusammen erleben, bereisen und belachen werden!'
+          },
+          {
+            id: 3,
+            title: 'Neujahrs-Glück auf dem Bänkchen',
+            startDate: '2027-01-01',
+            endDate: '2027-01-02',
+            type: 'scrabble',
+            isBirthday: false,
+            data: {
+              word: 'NEUJAHR',
+              decoys: 'SK',
+              clue: 'Frischer Start am 1. Januar: Lege das Wort für den Beginn eines neuen Kalenderjahres (7 Buchstaben).'
+            },
+            rewardTitle: 'Frohes neues Jahr, mein Herz!',
+            rewardMessage: 'Ein neues Jahr liegt vor uns wie ein unbeschriebenes Blatt. Gutschein für heute: Ein ausgedehnter Neujahrsspaziergang Hand in Hand – und danach warme Waffeln oder Pfannkuchen!'
+          },
+          {
+            id: 4,
+            title: 'Winterliche Wortbrücke',
+            startDate: '2027-01-03',
+            endDate: '2027-01-04',
+            type: 'wortkette',
+            isBirthday: false,
+            data: {
+              words: ['WINTER', 'SCHLAF', 'MÜTZE', 'RAND'],
+              hint: 'Im Winter halten Bären ihn (6 Buchstaben) → setzt man sich im Comic vor dem Schlummern auf den Kopf (5 Buchstaben).'
+            },
+            rewardTitle: 'Kuschel-Modus aktiviert',
+            rewardMessage: 'Winterschlaf + Schlafmütze + Mützenrand! Du bist definitiv meine liebste Langschläferin am Sonntagmorgen. Morgen früh bringe ich dir den Kaffee ans Bett.'
+          },
+          {
+            id: 5,
+            title: 'Frühstücks-Liebe & Wortspiele',
+            startDate: '2027-01-05',
+            endDate: '2027-01-06',
+            type: 'viererkette',
+            isBirthday: false,
+            data: {
+              categories: [
+                { name: 'Gehört zu unserem Sonntagsfrühstück', words: ['KAFFEE', 'CROISSANT', 'HONIG', 'EI'] },
+                { name: 'Kaffee-Spezialitäten', words: ['ESPRESSO', 'LATTE', 'CAPPUCCINO', 'MOKKA'] },
+                { name: 'Musikinstrumente', words: ['KLAVIER', 'GEIGE', 'CELLO', 'HARFE'] },
+                { name: 'Süß-___ (Zusammensetzungen)', words: ['HOLZ', 'KARTOFFEL', 'SPEISE', 'WASSER'] }
+              ]
+            },
+            rewardTitle: 'Kaffee-Date gewonnen!',
+            rewardMessage: 'Wie souverän du die Viererketten knackst! Diese Nachricht ist gleichzeitig ein Gutschein für einen Cappuccino & ein warmes Croissant in unserem Lieblingscafé.'
+          },
+          {
+            id: 6,
+            title: 'Ein Ort für uns zwei',
+            startDate: '2027-01-07',
+            endDate: '2027-01-08',
+            type: 'wordle',
+            isBirthday: false,
+            data: {
+              word: 'KISSEN',
+              maxAttempts: 6,
+              hint: 'Weich, federleicht und unverzichtbar für unsere Filmabende auf der Couch (6 Buchstaben).'
+            },
+            rewardTitle: 'Filmabend nach deiner Wahl!',
+            rewardMessage: 'KISSEN erraten! Heute Abend bestimmst zu 100 % du, welchen Film oder welche Serie wir schauen – ohne Diskussion, inklusive Snacks!'
+          },
+          {
+            id: 7,
+            title: 'Scrabble-Atelier: Kleines Glück',
+            startDate: '2027-01-09',
+            endDate: '2027-01-10',
+            type: 'scrabble',
+            isBirthday: false,
+            data: {
+              word: 'LACHEN',
+              decoys: 'TR',
+              clue: 'Das Schönste, was du jeden Tag in mein Leben bringst – besonders wenn wir über unsere eigenen Insider-Witze kichern (6 Buchstaben).'
+            },
+            rewardTitle: 'Dein Lachen ist mein Lieblingsgeräusch',
+            rewardMessage: 'Egal wie grau der Januar draußen ist: Wenn du lachst, geht bei mir sofort die Sonne auf. Danke, dass es mit dir immer so leicht und fröhlich ist.'
+          },
+          {
+            id: 8,
+            title: 'Herzens-Verbindungen',
+            startDate: '2027-01-11',
+            endDate: '2027-01-12',
+            type: 'wortkette',
+            isBirthday: false,
+            data: {
+              words: ['HERZ', 'KLOPFEN', 'STEIN', 'ZEIT'],
+              hint: 'Wenn das Herz aufgeregt pocht (7 Buchstaben) → hartes Naturmaterial am Strand oder in den Bergen (5 Buchstaben, ohne Fugen-s: Klopfstein/Steinklopfen → hier: Herzklopfen & Klopfstein & Steinzeit).'
+            },
+            rewardTitle: 'Immer noch Herzklopfen wegen dir',
+            rewardMessage: 'Selbst nach all unseren gemeinsamen Momenten bekomme ich immer noch Herzklopfen, wenn ich dich sehe. Du bist mein Ruhepol und mein Abenteuer zugleich.'
+          },
+          {
+            id: 9,
+            title: 'Reisefieber & Fernweh',
+            startDate: '2027-01-13',
+            endDate: '2027-01-14',
+            type: 'viererkette',
+            isBirthday: false,
+            data: {
+              categories: [
+                { name: 'Im Handgepäck für den Wochenendtrip', words: ['PASS', 'KAMERA', 'BUCH', 'SONNENBRILLE'] },
+                { name: 'Italienische Genussmomente', words: ['PASTA', 'GELATO', 'PIZZA', 'TIRAMISU'] },
+                { name: 'Am Meeresstrand', words: ['MUSCHEL', 'WELLE', 'DÜNE', 'LEUCHTTURM'] },
+                { name: 'Reise-___ (Wörter mit Reise)', words: ['FIEBER', 'LUST', 'PASS', 'ZIEL'] }
+              ]
+            },
+            rewardTitle: 'Halbzeit unserer Rätselreise!',
+            rewardMessage: '9 von 19 Rätseln sind geschafft! Bekommst du auch schon Fernweh? Lass uns bald planen, wohin unser nächster gemeinsamer Kurztrip geht.'
+          },
+          {
+            id: 10,
+            title: 'Italienischer Abend',
+            startDate: '2027-01-15',
+            endDate: '2027-01-16',
+            type: 'wordle',
+            isBirthday: false,
+            data: {
+              word: 'PASTA',
+              maxAttempts: 6,
+              hint: 'Unser liebstes Soulfood aus Italien mit fünf Buchstaben.'
+            },
+            rewardTitle: 'Einladung in die Trattoria Casa!',
+            rewardMessage: 'PASTA geht einfach immer! Damit hast du dir ein frisch gekochtes Lieblings-Pastagericht von mir erspielt – ich schnipple, rühre und spüle ab!'
+          },
+          {
+            id: 11,
+            title: 'Sternstunden auf dem Bänkchen',
+            startDate: '2027-01-17',
+            endDate: '2027-01-18',
+            type: 'scrabble',
+            isBirthday: false,
+            data: {
+              word: 'STERNE',
+              decoys: 'ML',
+              clue: 'Sie funkeln nachts über uns am klaren Winterhimmel (6 Buchstaben).'
+            },
+            rewardTitle: 'Unter tausend Sternen',
+            rewardMessage: 'Wenn der Himmel heute oder morgen Abend klar ist, ziehen wir uns warm an und schauen gemeinsam in die Sterne.'
+          },
+          {
+            id: 12,
+            title: 'Abendlicht-Kette',
+            startDate: '2027-01-19',
+            endDate: '2027-01-20',
+            type: 'wortkette',
+            isBirthday: false,
+            data: {
+              words: ['SONNE', 'BLUME', 'TOPF', 'DECKEL'],
+              hint: 'Gelbe Sommerpflanze [ohne Fugen-n: SONNE + BLUME = Sonnenblume] → Gefäß auf der Fensterbank (4 Buchstaben).'
+            },
+            rewardTitle: 'Wie Topf und Deckel',
+            rewardMessage: 'Sonnenblume → Blumentopf → Topfdeckel! Und auf jeden Topf passt bekanntlich der perfekte Deckel – wie schön, dass ich meinen in dir gefunden habe.'
+          },
+          {
+            id: 13,
+            title: 'Kleine Alltagsfreuden',
+            startDate: '2027-01-21',
+            endDate: '2027-01-22',
+            type: 'viererkette',
+            isBirthday: false,
+            data: {
+              categories: [
+                { name: 'Blumen für dich', words: ['TULPE', 'ROSE', 'PFINGSTROSE', 'LILIE'] },
+                { name: 'Brett- & Wortspiele', words: ['SCRABBLE', 'SCHACH', 'KNFFEL', 'DOMINO'].map(w => w === 'KNFFEL' ? 'KNIFFEL' : w) },
+                { name: 'Gewürze in der Winterküche', words: ['ZIMT', 'VANILLE', 'KARDAMOM', 'NELKE'] },
+                { name: 'Glücks-___', words: ['PILZ', 'KLEE', 'KEKS', 'GEFÜHL'] }
+              ]
+            },
+            rewardTitle: 'Mein größter Glücksgriff',
+            rewardMessage: 'Scrabble, Blumen und Glücksgefühle – keine 12 Tage mehr bis zu deinem Geburtstag! Ich hab schon eine kleine Überraschung in Vorbereitung...'
+          },
+          {
+            id: 14,
+            title: 'Mein liebstes Wort für dich',
+            startDate: '2027-01-23',
+            endDate: '2027-01-24',
+            type: 'wordle',
+            isBirthday: false,
+            data: {
+              word: 'LIEBLING',
+              maxAttempts: 6,
+              hint: 'Acht Buchstaben: Mein liebster Mensch auf dieser Welt.'
+            },
+            rewardTitle: 'Du bist und bleibst mein Liebling!',
+            rewardMessage: 'Acht Buchstaben im Wort-Duell geknackt – gar nicht so einfach! Du bist eine echte Wort-Königin.'
+          },
+          {
+            id: 15,
+            title: 'Wohlfühl-Punkte sammeln',
+            startDate: '2027-01-25',
+            endDate: '2027-01-26',
+            type: 'scrabble',
+            isBirthday: false,
+            data: {
+              word: 'WÄRME',
+              decoys: 'SN',
+              clue: 'Mit Umlaut Ä: Was eine feste Umarmung von dir an kalten Januartagen sofort schenkt (5 Buchstaben).'
+            },
+            rewardTitle: '6 Punkte allein fürs Ä!',
+            rewardMessage: 'Bei Scrabble bringt das Ä stolze 6 Punkte – und deine Umarmungen sind sowieso unbezahlbar. Gutschein für eine ausgiebige Schulter- und Nackenmassage heute Abend!'
+          },
+          {
+            id: 16,
+            title: 'Musik in meinen Ohren',
+            startDate: '2027-01-27',
+            endDate: '2027-01-28',
+            type: 'wortkette',
+            isBirthday: false,
+            data: {
+              words: ['LIEBE', 'BRIEF', 'MARKE', 'ZEICHEN'],
+              hint: 'Handgeschriebene Post [mit Fugen-s: Liebesbrief -> Grundwort BRIEF] → klebt oben rechts auf dem Umschlag [Briefmarke -> MARKE -> Markenzeichen].'
+            },
+            rewardTitle: 'Ein kleiner digitaler Liebesbrief',
+            rewardMessage: 'Nur noch wenige Tage bis zum 2. Februar! Jede kleine Nachricht hier ist mein Liebesbrief an dich – danke für deine Geduld, deinen Humor und dein großes Herz.'
+          },
+          {
+            id: 17,
+            title: 'Der Februar klopft an',
+            startDate: '2027-01-29',
+            endDate: '2027-01-30',
+            type: 'viererkette',
+            isBirthday: false,
+            data: {
+              categories: [
+                { name: 'Gehört zu einer Geburtstagsfeier', words: ['KUCHEN', 'KERZEN', 'GESCHENK', 'KONFETTI'] },
+                { name: 'Edelsteine & Schmuck', words: ['RUBIN', 'SMARAGD', 'SAPHIR', 'BERNSTEIN'] },
+                { name: 'Tänze zu zweit', words: ['WALZER', 'TANGO', 'SALSA', 'FOXTROTT'] },
+                { name: 'Herz-___', words: ['BLATT', 'SCHLAG', 'STÜCK', 'WUNSCH'] }
+              ]
+            },
+            rewardTitle: 'Nur noch 3 Tage bis zu deinem Ehrentag!',
+            rewardMessage: 'Kuchen, Kerzen und Konfetti stehen schon fast in den Startlöchern. Das vorletzte Rätsel wartet übermorgen auf dich!'
+          },
+          {
+            id: 18,
+            title: 'Vorabend-Knistern',
+            startDate: '2027-01-31',
+            endDate: '2027-02-01',
+            type: 'scrabble',
+            isBirthday: false,
+            data: {
+              word: 'VORFREUDE',
+              decoys: 'L',
+              clue: 'Man sagt, sie sei die schönste Freude – besonders am Tag vor dem 2. Februar! (9 Buchstaben)'
+            },
+            rewardTitle: 'Morgen ist dein großer Tag!',
+            rewardMessage: 'VORFREUDE pur! Schlaf heute Nacht besonders gut – morgen früh am 2. Februar wartet hier (und im echten Leben!) das große Geburtstags-Finale auf dich!'
+          },
+          {
+            id: 19,
+            title: 'Das große Geburtstags-Finale 🎂',
+            startDate: '2027-02-02',
+            endDate: '2027-02-02',
+            type: 'wordle',
+            isBirthday: true,
+            data: {
+              word: 'FEIERTAG',
+              maxAttempts: 6,
+              hint: 'Acht Buchstaben: Weil der 2. Februar für mich der allerschönste Tag des ganzen Jahres ist!'
+            },
+            rewardTitle: 'Alles, alles Liebe zum Geburtstag, mein Schatz! 🎉🎂♥',
+            rewardMessage: 'Herzlichen Glückwunsch zum Geburtstag! Du hast alle 19 Stationen unserer Rätselreise gemeistert. Ich bin unendlich dankbar, dass es dich gibt und dass ich dein neues Lebensjahr an deiner Seite feiern darf.\n\nUnd jetzt: Komm zu mir und hol dir deine echte Geburtstagsüberraschung und die festeste Umarmung der Welt ab!'
+          }
+        ]
+      };
     }
-    setTimeout(render, best===4?0:400);
-  }
 
-  function finish(win){
-    over=true; selected.clear();
-    if(win){ $("#msg").textContent = mistakes===0 ? "Perfekt! 🎉" : "Geschafft! 🎉"; return; }
-    $("#msg").textContent="Verloren – hier die Lösung:";
-    [0,1,2,3].forEach(gi=>{ if(!solved.includes(gi)) solved.push(gi); });
-  }
+    /* -------------------------------------------------------------------------
+       APPLICATION STATE
+       ------------------------------------------------------------------------- */
+    let appConfig = null;
+    let playerProgress = { solvedIds: {} }; // { [riddleId]: { solvedAt: 'YYYY-MM-DD' } }
+    let currentRiddleId = null;
+    let editorSelectedRiddleId = null;
+    let sessionPinUnlocked = false;
+    let activeKeyHandler = null;
+    let confirmCallback = null;
 
-  function fillSelect(selectedId){
-    const sel=$("#puzzleSelect"); sel.innerHTML="";
-    allPuzzles().forEach(p=>{ const o=document.createElement("option"); o.value=p.id; o.textContent=p.title||"Ohne Titel"; sel.appendChild(o); });
-    if(selectedId) sel.value=selectedId;
-  }
+    /* -------------------------------------------------------------------------
+       UTILITY HELPERS
+       ------------------------------------------------------------------------- */
+    function getLocalTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
-  $("#puzzleSelect").onchange = e => startGame(allPuzzles().find(p=>p.id===e.target.value));
-  $("#restart").onclick = () => startGame(cur);
-  $("#shuffle").onclick = () => { tiles=shuffled(tiles); render(); };
-  $("#deselect").onclick = () => { selected.clear(); render(); };
-  $("#submit").onclick = submit;
+    function formatGermanDateShort(isoStr) {
+      if (!isoStr) return '';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      const months = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
+      const d = parseInt(parts[2], 10);
+      const m = months[parseInt(parts[1], 10) - 1] || parts[1];
+      return `${d}. ${m}`;
+    }
 
-  // ---------- editor ----------
-  let editing = null; // puzzle being edited
-  const blank = () => ({id:uid(), title:"", groups:[0,1,2,3].map(()=>({name:"",words:["","","",""]}))});
+    function formatDateRangeLabel(startIso, endIso) {
+      if (!startIso) return '';
+      if (!endIso || startIso === endIso) return formatGermanDateShort(startIso);
+      const sParts = startIso.split('-');
+      const eParts = endIso.split('-');
+      if (sParts[1] === eParts[1]) {
+        return `${parseInt(sParts[2], 10)}.–${formatGermanDateShort(endIso)}`;
+      }
+      return `${formatGermanDateShort(startIso)} – ${formatGermanDateShort(endIso)}`;
+    }
 
-  function buildEditor(p){
-    editing = JSON.parse(JSON.stringify(p));
-    $("#eTitle").value = editing.title||"";
-    const box=$("#groupsEditor"); box.innerHTML="";
-    editing.groups.forEach((g,gi)=>{
-      const c=document.createElement("div"); c.className="card";
-      c.innerHTML=`<h3><span class="swatch g${gi}"></span>Gruppe ${gi+1} (${COLORS[gi]})</h3>
-        <label class="l">Verbindung / Kategorie</label>
-        <input type="text" data-g="${gi}" data-f="name" placeholder="z. B. Brotsorten">
-        <div class="words"></div>`;
-      c.querySelector('[data-f="name"]').value=g.name;
-      const w=c.querySelector(".words");
-      g.words.forEach((word,wi)=>{
-        const i=document.createElement("input"); i.type="text"; i.placeholder=`Begriff ${wi+1}`;
-        i.value=word; i.dataset.g=gi; i.dataset.w=wi; w.appendChild(i);
+    function cleanGermanWord(raw) {
+      if (!raw) return '';
+      return raw
+        .toUpperCase()
+        .replace(/ß/g, 'SS')
+        .replace(/[^A-ZÄÖÜ]/g, '');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showToast(message, variant = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-ink text-cream border-gold/40',
+        success: 'bg-pine text-white border-pine',
+        warn: 'bg-berry text-white border-berry'
+      };
+      el.className = `px-4 py-2.5 rounded-2xl border shadow-lg text-sm font-semibold animate-pop pointer-events-auto text-center ${styles[variant] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2700);
+    }
+
+    function openConfirmModal(title, text, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-text').textContent = text;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    /* -------------------------------------------------------------------------
+       BOOT & PERSISTENCE LOGIC (Prefers newer embedded gift data over stale cache)
+       ------------------------------------------------------------------------- */
+    function loadInitialState() {
+      let embeddedData = null;
+      try {
+        const rawScript = document.getElementById('embedded-gift-data');
+        if (rawScript && rawScript.textContent.trim()) {
+          const parsed = JSON.parse(rawScript.textContent);
+          if (parsed && Array.isArray(parsed.riddles) && parsed.riddles.length > 0) {
+            embeddedData = parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Konnte eingebettete Geschenk-Daten nicht lesen:', e);
+      }
+
+      let storedConfig = null;
+      try {
+        const rawLocal = localStorage.getItem(STORAGE_CONFIG_KEY);
+        if (rawLocal) {
+          const parsedLocal = JSON.parse(rawLocal);
+          if (parsedLocal && Array.isArray(parsedLocal.riddles) && parsedLocal.riddles.length > 0) {
+            storedConfig = parsedLocal;
+          }
+        }
+      } catch (e) {
+        console.warn('Konnte lokalen Speicher nicht lesen:', e);
+      }
+
+      if (embeddedData && storedConfig) {
+        const embTime = Number(embeddedData.exportTimestamp || 0);
+        const locTime = Number(storedConfig.exportTimestamp || 0);
+        appConfig = embTime >= locTime ? embeddedData : storedConfig;
+      } else if (embeddedData) {
+        appConfig = embeddedData;
+      } else if (storedConfig) {
+        appConfig = storedConfig;
+      } else {
+        appConfig = getDefaultData();
+      }
+
+      try {
+        const rawProg = localStorage.getItem(STORAGE_PROGRESS_KEY);
+        if (rawProg) {
+          const parsedProg = JSON.parse(rawProg);
+          if (parsedProg && typeof parsedProg.solvedIds === 'object') {
+            playerProgress = parsedProg;
+          }
+        }
+      } catch (e) {
+        playerProgress = { solvedIds: {} };
+      }
+    }
+
+    function saveConfigToLocal() {
+      try {
+        appConfig.exportTimestamp = Date.now();
+        localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(appConfig));
+        const ind = document.getElementById('autosave-indicator');
+        if (ind) {
+          ind.textContent = '✓ Automatisch gespeichert';
+          ind.classList.remove('opacity-40');
+        }
+      } catch (e) {
+        console.warn('Speichern fehlgeschlagen:', e);
+      }
+    }
+
+    function saveProgressToLocal() {
+      try {
+        localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(playerProgress));
+      } catch (e) {
+        console.warn('Fortschritt konnte nicht gespeichert werden:', e);
+      }
+    }
+
+    function markRiddleSolved(riddleId, isBirthday = false) {
+      const alreadySolved = Boolean(playerProgress.solvedIds[riddleId]);
+      playerProgress.solvedIds[riddleId] = {
+        solvedAt: getLocalTodayISO()
+      };
+      saveProgressToLocal();
+      renderHeaderAndProgress();
+      revealRewardCard(riddleId);
+      launchConfetti(isBirthday ? 190 : 85, isBirthday);
+      if (!alreadySolved) {
+        showToast(isBirthday ? '🎂 Alles Liebe zum Geburtstag!' : '🎉 Wunderbar gelöst!', 'success');
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       DATE-LOCK & CARD STATUS EVALUATION
+       ------------------------------------------------------------------------- */
+    function isRiddleLocked(riddle) {
+      if (!appConfig.settings.dateLockEnabled) return false;
+      const today = getLocalTodayISO();
+      return Boolean(riddle.startDate && riddle.startDate > today);
+    }
+
+    function isRiddleCurrentWindow(riddle) {
+      const today = getLocalTodayISO();
+      if (!riddle.startDate) return false;
+      const end = riddle.endDate || riddle.startDate;
+      return today >= riddle.startDate && today <= end;
+    }
+
+    /* -------------------------------------------------------------------------
+       HEADER, COUNTDOWN & CALENDAR OVERVIEW RENDERING
+       ------------------------------------------------------------------------- */
+    function renderHeaderAndProgress() {
+      const s = appConfig.settings;
+      document.getElementById('header-recipient-badge').textContent = s.recipientBadge || 'Für meinen Lieblingsmenschen';
+      document.getElementById('header-title').textContent = s.title || 'Unsere Rätselreise';
+      document.getElementById('header-subtitle').textContent = s.subtitle || '';
+      document.getElementById('footer-signature').textContent = s.signature || 'Unsere Rätselreise';
+
+      // Creator Top Banner visibility & status
+      const banner = document.getElementById('creator-banner');
+      if (s.giftMode) {
+        banner.classList.add('hidden');
+      } else {
+        banner.classList.remove('hidden');
+        const lockText = document.getElementById('creator-lock-status');
+        const quickBtn = document.getElementById('btn-toggle-lock-quick');
+        if (s.dateLockEnabled) {
+          lockText.textContent = `Datums-Sperre aktiv (Heute: ${formatGermanDateShort(getLocalTodayISO())}) – Zukünftige Rätsel sind verschlossen.`;
+          quickBtn.textContent = 'Alle zum Testen entsperren';
+        } else {
+          lockText.textContent = 'Test-Modus aktiv: Alle 19 Rätsel sind sofort spielbar.';
+          quickBtn.textContent = 'Datums-Sperre testen';
+        }
+      }
+
+      // Birthday Countdown calculation
+      const bdayIso = s.birthdayDate || '2027-02-02';
+      const todayIso = getLocalTodayISO();
+      const dToday = new Date(todayIso + 'T00:00:00');
+      const dBday = new Date(bdayIso + 'T00:00:00');
+      const diffDays = Math.round((dBday - dToday) / (1000 * 60 * 60 * 24));
+      const countdownEl = document.getElementById('countdown-text');
+      const countdownBox = document.getElementById('countdown-box');
+
+      if (diffDays > 1) {
+        countdownEl.textContent = `Noch ${diffDays} Tage bis zum ${formatGermanDateShort(bdayIso)}`;
+        countdownBox.className = 'rounded-2xl bg-goldLight/80 border border-gold/40 px-5 py-3.5 flex items-center gap-3.5';
+      } else if (diffDays === 1) {
+        countdownEl.textContent = 'Morgen ist dein Geburtstag! ✨';
+        countdownBox.className = 'rounded-2xl bg-goldLight border-2 border-gold px-5 py-3.5 flex items-center gap-3.5';
+      } else if (diffDays === 0) {
+        countdownEl.textContent = 'Alles Liebe zum Geburtstag! 🎉🎂';
+        countdownBox.className = 'rounded-2xl bg-gradient-to-r from-goldLight to-berryLight border-2 border-gold px-5 py-3.5 flex items-center gap-3.5 birthday-card-glow';
+      } else {
+        countdownEl.textContent = `Dein Geburtstags-Kalender (${formatGermanDateShort(bdayIso)})`;
+      }
+
+      // Progress Bar
+      const total = appConfig.riddles.length;
+      const solvedCount = appConfig.riddles.filter(r => Boolean(playerProgress.solvedIds[r.id])).length;
+      const pct = total > 0 ? Math.round((solvedCount / total) * 100) : 0;
+      document.getElementById('progress-label').textContent = `${solvedCount} von ${total} gelöst`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderCalendarGrid() {
+      const grid = document.getElementById('riddle-grid');
+      grid.innerHTML = '';
+
+      const subnote = document.getElementById('calendar-subnote');
+      if (appConfig.settings.dateLockEnabled) {
+        subnote.textContent = 'Alle zwei Tage öffnet sich automatisch das nächste Rätsel für dich.';
+      } else {
+        subnote.textContent = 'Wähle eine der 19 Stationen aus, um das Rätsel zu starten.';
+      }
+
+      appConfig.riddles.forEach((riddle, index) => {
+        const number = index + 1;
+        const locked = isRiddleLocked(riddle);
+        const solved = Boolean(playerProgress.solvedIds[riddle.id]);
+        const isCurrent = isRiddleCurrentWindow(riddle);
+        const meta = GAME_TYPE_META[riddle.type] || GAME_TYPE_META.viererkette;
+        const dateLabel = formatDateRangeLabel(riddle.startDate, riddle.endDate);
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.setAttribute('aria-label', `Station ${number}: ${riddle.title}`);
+
+        let cardClasses = 'group text-left rounded-3xl p-5 transition-all duration-200 flex flex-col justify-between min-h-[188px] relative overflow-hidden border ';
+
+        if (locked) {
+          cardClasses += 'bg-[#F4EFE7]/85 border-[#E2D9CC] text-ink/50 cursor-not-allowed';
+        } else if (riddle.isBirthday) {
+          cardClasses += 'bg-gradient-to-br from-[#FFFDF7] via-[#FBF3DF] to-[#FCEEF2] border-2 border-gold hover:-translate-y-1 hover:shadow-md birthday-card-glow';
+        } else if (solved) {
+          cardClasses += 'bg-white border-pine/35 hover:border-pine hover:-translate-y-1 hover:shadow-md';
+        } else if (isCurrent) {
+          cardClasses += 'bg-white border-2 border-berry hover:-translate-y-1 hover:shadow-md active-card-glow';
+        } else {
+          cardClasses += 'bg-white border-[#E4DBCE] hover:border-berry/50 hover:-translate-y-1 hover:shadow-md';
+        }
+
+        card.className = cardClasses;
+
+        // Status Pill Top Right
+        let statusBadge = '';
+        if (locked) {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-200/80 text-stone-600 text-[11px] font-bold">🔒 ${escapeHtml(formatGermanDateShort(riddle.startDate))}</span>`;
+        } else if (solved) {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pine text-white text-[11px] font-bold shadow-2xs">✓ Gelöst</span>`;
+        } else if (isCurrent) {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-berry text-white text-[11px] font-bold shadow-2xs">★ Aktuelles Rätsel</span>`;
+        } else if (riddle.isBirthday) {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gold text-ink text-[11px] font-bold">🎂 Finale</span>`;
+        } else {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-paper text-ink/70 text-[11px] font-semibold">Freigeschaltet</span>`;
+        }
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider ${locked ? 'text-ink/40' : riddle.isBirthday ? 'text-[#96681E]' : 'text-berry'}">
+                #${number} • ${escapeHtml(dateLabel)}
+              </span>
+              ${statusBadge}
+            </div>
+            <h3 class="font-editorial text-lg sm:text-xl font-bold leading-snug ${locked ? 'text-ink/50' : 'text-ink group-hover:text-berry transition-colors'}">
+              ${locked ? 'Noch ein kleines Geheimnis...' : escapeHtml(riddle.title)}
+            </h3>
+          </div>
+
+          <div class="mt-4 pt-3 border-t ${locked ? 'border-[#E5DEC9]/60' : 'border-[#F1EAE0]'} flex items-center justify-between gap-2">
+            ${
+              locked
+                ? `<span class="text-xs font-medium text-ink/50">Öffnet am ${escapeHtml(formatGermanDateShort(riddle.startDate))}</span>`
+                : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold ${meta.badgeClass}">
+                     <span>${meta.icon}</span> ${escapeHtml(meta.label)}
+                   </span>`
+            }
+            <span class="text-xs font-bold ${locked ? 'text-ink/35' : solved ? 'text-pine' : 'text-berry group-hover:translate-x-0.5 transition-transform'}">
+              ${locked ? '🔒' : solved ? 'Botschaft lesen →' : 'Spielen →'}
+            </span>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          if (locked) {
+            showToast(`Dieses Türchen öffnet sich erst am ${formatGermanDateShort(riddle.startDate)} ♥`, 'info');
+            return;
+          }
+          openRiddleStage(riddle.id);
+        });
+
+        grid.appendChild(card);
       });
-      box.appendChild(c);
-    });
-    renderSaved();
-  }
-
-  function readEditor(){
-    editing.title=$("#eTitle").value.trim();
-    document.querySelectorAll("#groupsEditor input").forEach(i=>{
-      const g=+i.dataset.g;
-      if(i.dataset.f==="name") editing.groups[g].name=i.value.trim();
-      else editing.groups[g].words[+i.dataset.w]=i.value.trim();
-    });
-    return editing;
-  }
-
-  function check(p){
-    if(!p.title) return "Bitte einen Titel eingeben.";
-    for(const [i,g] of p.groups.entries()){
-      if(!g.name) return `Gruppe ${i+1}: Verbindung fehlt.`;
-      if(g.words.some(w=>!w)) return `Gruppe ${i+1}: Es fehlen Begriffe.`;
     }
-    const all=p.groups.flatMap(g=>g.words.map(w=>w.toLowerCase()));
-    const dup=all.find((w,i)=>all.indexOf(w)!==i);
-    if(dup) return `Der Begriff „${dup}“ kommt doppelt vor.`;
-    return null;
-  }
 
-  function savePuzzle(){
-    const p=readEditor(); const err=check(p);
-    if(err){ toast(err); return null; }
-    const i=puzzles.findIndex(x=>x.id===p.id);
-    if(i>=0) puzzles[i]=p; else puzzles.push(p);
-    persist(puzzles); renderSaved(); toast("Gespeichert"); return p;
-  }
+    /* -------------------------------------------------------------------------
+       STAGE NAVIGATION & REWARD CARD DISPLAY
+       ------------------------------------------------------------------------- */
+    function detachActiveKeyHandler() {
+      if (activeKeyHandler) {
+        window.removeEventListener('keydown', activeKeyHandler);
+        activeKeyHandler = null;
+      }
+    }
 
-  function renderSaved(){
-    const el=$("#savedList"); el.innerHTML="";
-    if(!puzzles.length){ el.innerHTML='<div class="hint">Noch keine eigenen Rätsel.</div>'; return; }
-    puzzles.forEach(p=>{
-      const row=document.createElement("div"); row.className="list-item";
-      row.innerHTML=`<span></span><span style="display:flex;gap:6px"><button class="btn" data-a="edit">Bearbeiten</button><button class="btn" data-a="play">Spielen</button><button class="btn" data-a="del">Löschen</button></span>`;
-      row.firstChild.textContent=p.title;
-      row.querySelector('[data-a="edit"]').onclick=()=>buildEditor(p);
-      row.querySelector('[data-a="play"]').onclick=()=>{ show("play"); fillSelect(p.id); startGame(p); };
-      row.querySelector('[data-a="del"]').onclick=()=>{ if(confirm(`„${p.title}“ löschen?`)){ puzzles=puzzles.filter(x=>x.id!==p.id); persist(puzzles); renderSaved(); if(editing&&editing.id===p.id) buildEditor(blank()); } };
-      el.appendChild(row);
+    function showCalendarView() {
+      detachActiveKeyHandler();
+      currentRiddleId = null;
+      document.getElementById('puzzle-view').classList.add('hidden');
+      document.getElementById('calendar-view').classList.remove('hidden');
+      renderHeaderAndProgress();
+      renderCalendarGrid();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openRiddleStage(riddleId, forceFreshReplay = false) {
+      detachActiveKeyHandler();
+      const idx = appConfig.riddles.findIndex(r => r.id === riddleId);
+      if (idx === -1) return;
+      const riddle = appConfig.riddles[idx];
+      currentRiddleId = riddle.id;
+
+      const meta = GAME_TYPE_META[riddle.type] || GAME_TYPE_META.viererkette;
+      const number = idx + 1;
+
+      document.getElementById('calendar-view').classList.add('hidden');
+      document.getElementById('puzzle-view').classList.remove('hidden');
+
+      // Show "Edit this riddle" shortcut only when not in Gift Mode
+      const editBtn = document.getElementById('btn-edit-this-riddle');
+      if (appConfig.settings.giftMode) {
+        editBtn.classList.add('hidden');
+      } else {
+        editBtn.classList.remove('hidden');
+      }
+
+      // Birthday styling on stage card
+      const stageCard = document.getElementById('puzzle-stage-card');
+      if (riddle.isBirthday) {
+        stageCard.className = 'bg-gradient-to-b from-[#FFFDF9] to-white border-2 border-gold rounded-3xl p-5 sm:p-8 lg:p-10 shadow-md max-w-3xl mx-auto';
+      } else {
+        stageCard.className = 'bg-white border border-[#E6DDD0] rounded-3xl p-5 sm:p-8 lg:p-10 shadow-sm max-w-3xl mx-auto';
+      }
+
+      document.getElementById('stage-date-badge').textContent = `Station #${number} • ${formatDateRangeLabel(riddle.startDate, riddle.endDate)}`;
+      document.getElementById('stage-type-badge').textContent = `${meta.icon} ${meta.label}`;
+      document.getElementById('stage-title').textContent = riddle.title;
+      document.getElementById('stage-instruction').textContent = meta.instruction;
+
+      // Hide reward card unless already solved & not replaying fresh
+      const rewardCard = document.getElementById('reward-card');
+      const isAlreadySolved = Boolean(playerProgress.solvedIds[riddle.id]);
+
+      if (isAlreadySolved && !forceFreshReplay) {
+        revealRewardCard(riddle.id, false);
+      } else {
+        rewardCard.classList.add('hidden');
+      }
+
+      // Mount corresponding game engine
+      const mount = document.getElementById('game-mount');
+      mount.innerHTML = '';
+
+      if (riddle.type === 'viererkette') {
+        mountViererkette(mount, riddle, isAlreadySolved && !forceFreshReplay);
+      } else if (riddle.type === 'wordle') {
+        mountWordle(mount, riddle, isAlreadySolved && !forceFreshReplay);
+      } else if (riddle.type === 'scrabble') {
+        mountScrabble(mount, riddle, isAlreadySolved && !forceFreshReplay);
+      } else if (riddle.type === 'wortkette') {
+        mountWortkette(mount, riddle, isAlreadySolved && !forceFreshReplay);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function revealRewardCard(riddleId, scrollIntoView = true) {
+      const riddle = appConfig.riddles.find(r => r.id === riddleId);
+      if (!riddle) return;
+      const rewardCard = document.getElementById('reward-card');
+      document.getElementById('reward-kicker').textContent = riddle.isBirthday
+        ? '🎂 Deine Geburtstags-Botschaft'
+        : '💌 Persönliche Botschaft für dich';
+      document.getElementById('reward-headline').textContent = riddle.rewardTitle || 'Wunderbar gelöst!';
+      document.getElementById('reward-message').textContent = riddle.rewardMessage || '';
+      document.getElementById('reward-signature').textContent = appConfig.settings.signature || 'In Liebe ♥';
+      rewardCard.classList.remove('hidden');
+
+      if (scrollIntoView) {
+        setTimeout(() => {
+          rewardCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 240);
+      }
+    }
+
+    /* =========================================================================
+       ENGINE 1: VIERERKETTE (Spiegel-Style 4x4 Connections)
+       ========================================================================= */
+    function mountViererkette(mount, riddle, startSolved) {
+      const categories = (riddle.data.categories || []).map((cat, idx) => ({
+        idx,
+        name: cat.name || `Gruppe ${idx + 1}`,
+        words: (cat.words || []).map(w => String(w).trim()).filter(Boolean)
+      }));
+
+      let solvedCategoryIndices = startSolved ? [0, 1, 2, 3] : [];
+      let remainingTiles = [];
+      if (!startSolved) {
+        categories.forEach(cat => {
+          cat.words.forEach((word, wIdx) => {
+            remainingTiles.push({
+              key: `${cat.idx}_${wIdx}`,
+              word,
+              catIdx: cat.idx
+            });
+          });
+        });
+        remainingTiles = shuffleArray(remainingTiles);
+      }
+
+      let selectedKeys = new Set();
+      let hearts = 4;
+      let outOfHeartsPrompt = false;
+
+      function render() {
+        mount.innerHTML = '';
+
+        // Solved Groups Stack
+        const solvedWrap = document.createElement('div');
+        solvedWrap.className = 'space-y-2.5 mb-3';
+        solvedCategoryIndices.forEach(cIdx => {
+          const cat = categories[cIdx];
+          const color = VIERERKETTE_COLORS[cIdx % VIERERKETTE_COLORS.length];
+          const banner = document.createElement('div');
+          banner.className = `rounded-2xl border ${color.bg} ${color.border} ${color.text} px-4 py-3.5 text-center animate-pop shadow-2xs`;
+          banner.innerHTML = `
+            <div class="text-xs font-extrabold uppercase tracking-wider opacity-85">${escapeHtml(cat.name)}</div>
+            <div class="text-sm sm:text-base font-bold mt-0.5">${cat.words.map(escapeHtml).join('  •  ')}</div>
+          `;
+          solvedWrap.appendChild(banner);
+        });
+        mount.appendChild(solvedWrap);
+
+        // Remaining 4x4 Tile Grid
+        if (remainingTiles.length > 0) {
+          const grid = document.createElement('div');
+          grid.id = 'vk-grid';
+          grid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 my-4';
+
+          remainingTiles.forEach(tile => {
+            const isSelected = selectedKeys.has(tile.key);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            // Dynamic font size for longer German compound words
+            const len = tile.word.length;
+            const sizeClass = len > 12 ? 'text-[11px] sm:text-xs' : len > 9 ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
+
+            btn.className = `min-h-[64px] sm:min-h-[74px] px-2 py-2.5 rounded-2xl font-extrabold uppercase tracking-wide transition-all duration-150 select-none break-words leading-tight flex items-center justify-center text-center border ${sizeClass} ${
+              isSelected
+                ? 'bg-berry text-white border-berryDark shadow-md -translate-y-0.5'
+                : 'bg-paper/85 hover:bg-[#ECE3D5] text-ink border-[#DED3C3]'
+            }`;
+            btn.textContent = tile.word;
+
+            btn.addEventListener('click', () => {
+              if (outOfHeartsPrompt) return;
+              if (selectedKeys.has(tile.key)) {
+                selectedKeys.delete(tile.key);
+              } else {
+                if (selectedKeys.size >= 4) {
+                  showToast('Du kannst maximal 4 Begriffe gleichzeitig auswählen.', 'info');
+                  return;
+                }
+                selectedKeys.add(tile.key);
+              }
+              render();
+            });
+
+            grid.appendChild(btn);
+          });
+          mount.appendChild(grid);
+
+          // Hearts Indicator
+          const statusRow = document.createElement('div');
+          statusRow.className = 'flex items-center justify-center gap-2 my-4 text-sm text-ink/75 font-semibold';
+          let heartsHtml = '';
+          for (let i = 0; i < 4; i++) {
+            heartsHtml += `<span class="text-lg transition-transform ${i < hearts ? 'text-berry scale-100' : 'text-stone-300 scale-90'}">♥</span>`;
+          }
+          statusRow.innerHTML = `<span>Verbleibende Versuche:</span> <div class="flex items-center gap-1">${heartsHtml}</div>`;
+          mount.appendChild(statusRow);
+
+          // Gentle Romantic Out-of-Hearts Prompt OR Standard Controls
+          if (outOfHeartsPrompt) {
+            const gentleBox = document.createElement('div');
+            gentleBox.className = 'rounded-2xl bg-berryLight border border-berry/25 p-5 text-center space-y-3 animate-pop';
+            gentleBox.innerHTML = `
+              <div class="font-editorial text-lg font-bold text-ink">Alle 4 Herzen aufgebraucht – kein Problem!</div>
+              <p class="text-sm text-ink/75">Möchtest du mit einem Extra-Herz weiterknobeln oder dir direkt die Lösung und deine Botschaft anschauen?</p>
+              <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <button id="vk-extra-heart" type="button" class="px-4 py-2.5 rounded-xl bg-berry hover:bg-berryDark text-white text-sm font-bold transition shadow-xs">
+                  Noch ein Extra-Herz ❤️
+                </button>
+                <button id="vk-reveal-all" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-paper border border-[#D8CFC2] text-ink text-sm font-bold transition">
+                  Auflösung &amp; Botschaft zeigen
+                </button>
+              </div>
+            `;
+            mount.appendChild(gentleBox);
+
+            gentleBox.querySelector('#vk-extra-heart').addEventListener('click', () => {
+              hearts = 2;
+              outOfHeartsPrompt = false;
+              showToast('Zwei frische Herzen für dich ❤️❤️', 'success');
+              render();
+            });
+            gentleBox.querySelector('#vk-reveal-all').addEventListener('click', () => {
+              categories.forEach(c => {
+                if (!solvedCategoryIndices.includes(c.idx)) solvedCategoryIndices.push(c.idx);
+              });
+              remainingTiles = [];
+              selectedKeys.clear();
+              outOfHeartsPrompt = false;
+              render();
+              markRiddleSolved(riddle.id, riddle.isBirthday);
+            });
+          } else {
+            const controls = document.createElement('div');
+            controls.className = 'flex flex-wrap items-center justify-center gap-2.5 pt-2';
+            controls.innerHTML = `
+              <button id="vk-shuffle" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-paper border border-[#D8CFC2] text-ink text-sm font-semibold transition">
+                ⇄ Mischen
+              </button>
+              <button id="vk-clear" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-paper border border-[#D8CFC2] text-ink text-sm font-semibold transition ${selectedKeys.size === 0 ? 'opacity-45 cursor-not-allowed' : ''}">
+                Auswahl aufheben
+              </button>
+              <button id="vk-submit" type="button" class="px-6 py-2.5 rounded-xl text-sm font-bold transition shadow-xs ${
+                selectedKeys.size === 4
+                  ? 'bg-berry hover:bg-berryDark text-white'
+                  : 'bg-stone-200 text-stone-500 cursor-not-allowed'
+              }">
+                Prüfen
+              </button>
+            `;
+            mount.appendChild(controls);
+
+            controls.querySelector('#vk-shuffle').addEventListener('click', () => {
+              remainingTiles = shuffleArray(remainingTiles);
+              render();
+            });
+            controls.querySelector('#vk-clear').addEventListener('click', () => {
+              if (selectedKeys.size === 0) return;
+              selectedKeys.clear();
+              render();
+            });
+            controls.querySelector('#vk-submit').addEventListener('click', () => {
+              if (selectedKeys.size !== 4) return;
+              const chosenTiles = remainingTiles.filter(t => selectedKeys.has(t.key));
+              // Count category matches
+              const counts = {};
+              chosenTiles.forEach(t => {
+                counts[t.catIdx] = (counts[t.catIdx] || 0) + 1;
+              });
+              const bestCat = Object.keys(counts).reduce((a, b) => (counts[a] > counts[b] ? a : b));
+              const maxMatch = counts[bestCat];
+
+              if (maxMatch === 4) {
+                const matchedCatIdx = Number(bestCat);
+                solvedCategoryIndices.push(matchedCatIdx);
+                remainingTiles = remainingTiles.filter(t => t.catIdx !== matchedCatIdx);
+                selectedKeys.clear();
+
+                // Auto-solve final group if only 1 remains? Let user enjoy clicking or auto-finish if 0 left
+                if (remainingTiles.length === 0) {
+                  render();
+                  markRiddleSolved(riddle.id, riddle.isBirthday);
+                } else {
+                  showToast(`Volltreffer: ${categories[matchedCatIdx].name}!`, 'success');
+                  render();
+                }
+              } else {
+                hearts = Math.max(0, hearts - 1);
+                if (maxMatch === 3) {
+                  showToast('Nur noch eins entfernt! 3 Begriffe gehören zusammen.', 'warn');
+                } else {
+                  showToast('Leider keine passende Vierergruppe.', 'info');
+                }
+
+                const gridEl = document.getElementById('vk-grid');
+                if (gridEl) gridEl.classList.add('animate-shake');
+
+                if (hearts === 0) {
+                  outOfHeartsPrompt = true;
+                }
+                setTimeout(() => render(), 360);
+              }
+            });
+          }
+        }
+      }
+
+      render();
+    }
+
+    /* =========================================================================
+       ENGINE 2: WORT-DUELL (German Wordle with flexible length 4–10 & QWERTZ)
+       ========================================================================= */
+    function evaluateWordleGuess(guess, target) {
+      const len = target.length;
+      const result = new Array(len).fill('absent'); // 'correct' | 'present' | 'absent'
+      const targetChars = target.split('');
+      const guessChars = guess.split('');
+      const remainingCounts = {};
+
+      // Pass 1: Exact green matches
+      for (let i = 0; i < len; i++) {
+        if (guessChars[i] === targetChars[i]) {
+          result[i] = 'correct';
+        } else {
+          const ch = targetChars[i];
+          remainingCounts[ch] = (remainingCounts[ch] || 0) + 1;
+        }
+      }
+
+      // Pass 2: Misplaced gold matches respecting frequency
+      for (let i = 0; i < len; i++) {
+        if (result[i] === 'correct') continue;
+        const ch = guessChars[i];
+        if (remainingCounts[ch] > 0) {
+          result[i] = 'present';
+          remainingCounts[ch]--;
+        }
+      }
+      return result;
+    }
+
+    function mountWordle(mount, riddle, startSolved) {
+      const targetWord = cleanGermanWord(riddle.data.word || 'LIEBE') || 'LIEBE';
+      const wordLen = targetWord.length;
+      const maxAttempts = Math.min(8, Math.max(4, Number(riddle.data.maxAttempts) || 6));
+      const hintText = (riddle.data.hint || '').trim();
+
+      let guesses = startSolved ? [targetWord] : [];
+      let currentInput = '';
+      let gameOver = startSolved;
+      let hintVisible = false;
+
+      const QWERTZ_ROWS = [
+        ['Q', 'W', 'E', 'R', 'T', 'Z', 'U', 'I', 'O', 'P', 'Ü'],
+        ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ö', 'Ä'],
+        ['ENTER', 'Y', 'X', 'C', 'V', 'B', 'N', 'M', '⌫']
+      ];
+
+      function computeKeyStates() {
+        const map = {};
+        const rank = { absent: 1, present: 2, correct: 3 };
+        guesses.forEach(g => {
+          const evals = evaluateWordleGuess(g, targetWord);
+          g.split('').forEach((ch, idx) => {
+            const st = evals[idx];
+            if (!map[ch] || rank[st] > rank[map[ch]]) {
+              map[ch] = st;
+            }
+          });
+        });
+        return map;
+      }
+
+      function handleKeyInput(key) {
+        if (gameOver) return;
+        if (key === '⌫' || key === 'BACKSPACE') {
+          if (currentInput.length > 0) {
+            currentInput = currentInput.slice(0, -1);
+            render();
+          }
+          return;
+        }
+        if (key === 'ENTER') {
+          if (currentInput.length < wordLen) {
+            showToast(`Bitte gib ${wordLen} Buchstaben ein.`, 'info');
+            const activeRow = document.getElementById('wordle-active-row');
+            if (activeRow) activeRow.classList.add('animate-shake');
+            return;
+          }
+          guesses.push(currentInput);
+          const won = currentInput === targetWord;
+          currentInput = '';
+
+          if (won) {
+            gameOver = true;
+            render();
+            markRiddleSolved(riddle.id, riddle.isBirthday);
+            return;
+          }
+
+          if (guesses.length >= maxAttempts) {
+            render();
+            return;
+          }
+
+          render();
+          return;
+        }
+
+        if (/^[A-ZÄÖÜ]$/.test(key)) {
+          if (currentInput.length < wordLen) {
+            currentInput += key;
+            render();
+          }
+        }
+      }
+
+      // Physical Keyboard Listener (with automatic ß -> SS support)
+      detachActiveKeyHandler();
+      activeKeyHandler = (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          handleKeyInput('BACKSPACE');
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          handleKeyInput('ENTER');
+        } else if (e.key === 'ß') {
+          e.preventDefault();
+          handleKeyInput('S');
+          handleKeyInput('S');
+        } else {
+          const up = e.key.toUpperCase();
+          if (/^[A-ZÄÖÜ]$/.test(up)) {
+            e.preventDefault();
+            handleKeyInput(up);
+          }
+        }
+      };
+      window.addEventListener('keydown', activeKeyHandler);
+
+      function render() {
+        mount.innerHTML = '';
+
+        // Top Meta Bar (Word length + Hint Toggle)
+        const topBar = document.createElement('div');
+        topBar.className = 'flex flex-wrap items-center justify-between gap-2 mb-4 max-w-md mx-auto';
+        topBar.innerHTML = `
+          <span class="text-xs font-bold uppercase tracking-wider text-ink/60">Gesucht: ${wordLen} Buchstaben</span>
+          ${
+            hintText
+              ? `<button id="wd-hint-btn" type="button" class="px-3 py-1.5 rounded-xl bg-goldLight hover:bg-[#F5E7C9] border border-gold/40 text-ink text-xs font-bold transition">
+                   💡 ${hintVisible ? 'Tipp ausblenden' : 'Kleiner Tipp'}
+                 </button>`
+              : ''
+          }
+        `;
+        mount.appendChild(topBar);
+
+        if (hintText && hintVisible) {
+          const hintBox = document.createElement('div');
+          hintBox.className = 'max-w-md mx-auto mb-4 px-4 py-3 rounded-2xl bg-goldLight/70 border border-gold/40 text-sm text-ink/85 text-center animate-pop';
+          hintBox.innerHTML = `<strong>Hinweis:</strong> ${escapeHtml(hintText)}`;
+          mount.appendChild(hintBox);
+        }
+
+        if (hintText) {
+          topBar.querySelector('#wd-hint-btn').addEventListener('click', () => {
+            hintVisible = !hintVisible;
+            render();
+          });
+        }
+
+        // Dynamic Board Grid adapting cleanly to 4..10 letters
+        const cellSizeClass = wordLen >= 9
+          ? 'w-8 h-10 sm:w-11 sm:h-12 text-base sm:text-xl'
+          : wordLen >= 7
+          ? 'w-10 h-11 sm:w-12 sm:h-13 text-lg sm:text-2xl'
+          : 'w-12 h-12 sm:w-14 sm:h-14 text-xl sm:text-2xl';
+
+        const board = document.createElement('div');
+        board.className = 'flex flex-col items-center gap-2 my-3';
+
+        const totalRows = Math.max(maxAttempts, guesses.length);
+        for (let r = 0; r < totalRows; r++) {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'flex items-center justify-center gap-1.5 sm:gap-2';
+          if (r === guesses.length && !gameOver) {
+            rowEl.id = 'wordle-active-row';
+          }
+
+          const submittedWord = guesses[r];
+          const evals = submittedWord ? evaluateWordleGuess(submittedWord, targetWord) : null;
+          const isCurrentRow = r === guesses.length && !gameOver;
+
+          for (let c = 0; c < wordLen; c++) {
+            const cell = document.createElement('div');
+            let ch = '';
+            let styleClass = 'bg-white border-2 border-[#DDD3C5] text-ink';
+
+            if (submittedWord) {
+              ch = submittedWord[c] || '';
+              if (evals[c] === 'correct') {
+                styleClass = 'bg-pine border-2 border-pine text-white shadow-2xs';
+              } else if (evals[c] === 'present') {
+                styleClass = 'bg-gold border-2 border-[#C29147] text-white shadow-2xs';
+              } else {
+                styleClass = 'bg-[#7A746E] border-2 border-[#7A746E] text-white';
+              }
+            } else if (isCurrentRow) {
+              ch = currentInput[c] || '';
+              if (ch) {
+                styleClass = 'bg-white border-2 border-berry text-ink scale-[1.03]';
+              }
+            }
+
+            cell.className = `wordle-cell ${cellSizeClass} rounded-xl font-extrabold flex items-center justify-center select-none ${styleClass}`;
+            cell.textContent = ch;
+            rowEl.appendChild(cell);
+          }
+
+          board.appendChild(rowEl);
+        }
+        mount.appendChild(board);
+
+        // Gentle Out-of-Attempts Rescue Prompt if maxAttempts reached without win
+        if (!gameOver && guesses.length >= maxAttempts) {
+          const rescue = document.createElement('div');
+          rescue.className = 'max-w-md mx-auto my-4 rounded-2xl bg-berryLight border border-berry/25 p-4 text-center space-y-3 animate-pop';
+          rescue.innerHTML = `
+            <div class="font-editorial text-lg font-bold text-ink">Noch nicht ganz erraten!</div>
+            <p class="text-xs sm:text-sm text-ink/75">Möchtest du 2 weitere Zeilen zum Weiterraten oder das Wort direkt aufdecken?</p>
+            <div class="flex flex-wrap justify-center gap-2.5">
+              <button id="wd-more-rows" type="button" class="px-4 py-2 rounded-xl bg-berry hover:bg-berryDark text-white text-xs sm:text-sm font-bold transition">
+                +2 Extra-Versuche ❤️
+              </button>
+              <button id="wd-reveal-word" type="button" class="px-4 py-2 rounded-xl bg-white border border-[#D8CFC2] text-ink text-xs sm:text-sm font-bold transition">
+                Wort &amp; Botschaft zeigen
+              </button>
+            </div>
+          `;
+          mount.appendChild(rescue);
+
+          rescue.querySelector('#wd-more-rows').addEventListener('click', () => {
+            riddle.data.maxAttempts = guesses.length + 2;
+            mountWordle(mount, riddle, false);
+          });
+          rescue.querySelector('#wd-reveal-word').addEventListener('click', () => {
+            guesses.push(targetWord);
+            gameOver = true;
+            render();
+            markRiddleSolved(riddle.id, riddle.isBirthday);
+          });
+          return;
+        }
+
+        // German On-Screen QWERTZ Keyboard
+        if (!gameOver) {
+          const keyStates = computeKeyStates();
+          const kbWrap = document.createElement('div');
+          kbWrap.className = 'mt-6 space-y-1.5 max-w-xl mx-auto select-none';
+
+          QWERTZ_ROWS.forEach(rowKeys => {
+            const rDiv = document.createElement('div');
+            rDiv.className = 'flex justify-center gap-1 sm:gap-1.5';
+
+            rowKeys.forEach(k => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              const isAction = k === 'ENTER' || k === '⌫';
+              const st = keyStates[k];
+
+              let colorCls = 'bg-paper hover:bg-[#E7DDD0] text-ink border-[#D9CEBE]';
+              if (st === 'correct') colorCls = 'bg-pine text-white border-pine';
+              else if (st === 'present') colorCls = 'bg-gold text-white border-[#C29147]';
+              else if (st === 'absent') colorCls = 'bg-[#9E9790] text-white/90 border-[#9E9790]';
+              else if (k === 'ENTER') colorCls = 'bg-berry hover:bg-berryDark text-white border-berryDark';
+
+              const widthCls = isAction ? 'px-2.5 sm:px-4 text-xs font-extrabold' : 'w-7 sm:w-10 text-xs sm:text-sm font-bold';
+              btn.className = `${widthCls} h-11 sm:h-12 rounded-xl border transition active:scale-95 flex items-center justify-center ${colorCls}`;
+              btn.textContent = k;
+              btn.addEventListener('click', () => handleKeyInput(k));
+              rDiv.appendChild(btn);
+            });
+
+            kbWrap.appendChild(rDiv);
+          });
+          mount.appendChild(kbWrap);
+        }
+      }
+
+      render();
+    }
+
+    /* =========================================================================
+       ENGINE 3: SCRABBLE-BÄNKCHEN (Authentic German Scrabble Tiles & Bonuses)
+       ========================================================================= */
+    function getScrabbleBonusForSlot(index, totalLen) {
+      if (index === Math.floor(totalLen / 2)) {
+        return { type: 'DW', label: '2× Wort', bg: 'bg-[#F8D5D0] border-[#E4A59D] text-[#7D2820]' };
+      }
+      if (index === 1 || (totalLen >= 7 && index === totalLen - 2)) {
+        return { type: 'DL', label: '2× Buchst.', bg: 'bg-[#D3E7F5] border-[#96C2E1] text-[#1C4D70]' };
+      }
+      return { type: 'NONE', label: '', bg: 'bg-[#EFE8DC] border-[#D9CEBE] text-ink/40' };
+    }
+
+    function calculateScrabbleScore(word) {
+      const clean = cleanGermanWord(word);
+      let sum = 0;
+      let wordMult = 1;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const pts = SCRABBLE_POINTS[ch] || 1;
+        const bonus = getScrabbleBonusForSlot(i, clean.length);
+        if (bonus.type === 'DL') sum += pts * 2;
+        else sum += pts;
+        if (bonus.type === 'DW') wordMult *= 2;
+      }
+      return sum * wordMult;
+    }
+
+    function mountScrabble(mount, riddle, startSolved) {
+      const targetWord = cleanGermanWord(riddle.data.word || 'NEUJAHR') || 'NEUJAHR';
+      const decoyChars = cleanGermanWord(riddle.data.decoys || '').slice(0, 4);
+      const clueText = riddle.data.clue || 'Bilde aus den Buchstabensteinen das gesuchte Lösungswort.';
+      const targetLen = targetWord.length;
+
+      // Create unique tile pool
+      const allLetters = (targetWord + decoyChars).split('');
+      let tiles = allLetters.map((letter, idx) => ({
+        id: `t_${idx}`,
+        letter,
+        points: SCRABBLE_POINTS[letter] || 1
+      }));
+
+      let boardSlots = new Array(targetLen).fill(null); // stores tile object or null
+      let gameOver = startSolved;
+
+      if (startSolved) {
+        // Place exact winning tiles onto board
+        const pool = [...tiles];
+        for (let i = 0; i < targetLen; i++) {
+          const needed = targetWord[i];
+          const foundIdx = pool.findIndex(t => t.letter === needed);
+          boardSlots[i] = pool.splice(foundIdx, 1)[0];
+        }
+        tiles = pool;
+      } else {
+        tiles = shuffleArray(tiles);
+      }
+
+      function computeCurrentPoints() {
+        let sum = 0;
+        let wordMult = 1;
+        boardSlots.forEach((tile, idx) => {
+          if (!tile) return;
+          const bonus = getScrabbleBonusForSlot(idx, targetLen);
+          if (bonus.type === 'DL') sum += tile.points * 2;
+          else sum += tile.points;
+          if (bonus.type === 'DW') wordMult *= 2;
+        });
+        return sum * wordMult;
+      }
+
+      function checkWinIfComplete(manualClick = false) {
+        if (gameOver) return;
+        const filledCount = boardSlots.filter(Boolean).length;
+        if (filledCount < targetLen) {
+          if (manualClick) {
+            showToast(`Bitte fülle alle ${targetLen} Felder auf dem Scrabble-Brett.`, 'info');
+          }
+          return;
+        }
+        const formed = boardSlots.map(t => t.letter).join('');
+        if (formed === targetWord) {
+          gameOver = true;
+          render();
+          markRiddleSolved(riddle.id, riddle.isBirthday);
+        } else if (manualClick) {
+          showToast('Fast! Die Buchstaben ergeben noch nicht das gesuchte Wort.', 'warn');
+          const rowEl = document.getElementById('scrabble-board-row');
+          if (rowEl) rowEl.classList.add('animate-shake');
+        }
+      }
+
+      function placeRackTile(tileId) {
+        if (gameOver) return;
+        const emptyIdx = boardSlots.findIndex(s => s === null);
+        if (emptyIdx === -1) {
+          showToast('Alle Felder sind belegt – tippe auf einen gelegten Stein, um ihn zurückzunehmen.', 'info');
+          return;
+        }
+        const tIdx = tiles.findIndex(t => t.id === tileId);
+        if (tIdx === -1) return;
+        const [tile] = tiles.splice(tIdx, 1);
+        boardSlots[emptyIdx] = tile;
+        render();
+        // Auto-check immediately if exact word formed!
+        if (boardSlots.every(Boolean) && boardSlots.map(t => t.letter).join('') === targetWord) {
+          checkWinIfComplete(false);
+        }
+      }
+
+      function returnBoardTile(slotIdx) {
+        if (gameOver) return;
+        const tile = boardSlots[slotIdx];
+        if (!tile) return;
+        boardSlots[slotIdx] = null;
+        tiles.push(tile);
+        render();
+      }
+
+      function giveNextLetterHint() {
+        if (gameOver) return;
+        // Find first slot that doesn't have the right letter
+        let targetSlot = -1;
+        for (let i = 0; i < targetLen; i++) {
+          if (!boardSlots[i] || boardSlots[i].letter !== targetWord[i]) {
+            targetSlot = i;
+            break;
+          }
+        }
+        if (targetSlot === -1) return;
+        const neededChar = targetWord[targetSlot];
+
+        // If slot currently has a wrong tile, move it back to rack
+        if (boardSlots[targetSlot]) {
+          tiles.push(boardSlots[targetSlot]);
+          boardSlots[targetSlot] = null;
+        }
+
+        // Look for neededChar on rack first, otherwise pull from a wrong later board slot
+        let rackIdx = tiles.findIndex(t => t.letter === neededChar);
+        if (rackIdx !== -1) {
+          boardSlots[targetSlot] = tiles.splice(rackIdx, 1)[0];
+        } else {
+          for (let j = targetLen - 1; j > targetSlot; j--) {
+            if (boardSlots[j] && boardSlots[j].letter === neededChar && boardSlots[j].letter !== targetWord[j]) {
+              boardSlots[targetSlot] = boardSlots[j];
+              boardSlots[j] = null;
+              break;
+            }
+          }
+        }
+        render();
+        if (boardSlots.every(Boolean) && boardSlots.map(t => t.letter).join('') === targetWord) {
+          checkWinIfComplete(false);
+        }
+      }
+
+      // Physical Keyboard Support for Scrabble
+      detachActiveKeyHandler();
+      activeKeyHandler = (e) => {
+        if (gameOver || e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          for (let i = targetLen - 1; i >= 0; i--) {
+            if (boardSlots[i]) {
+              returnBoardTile(i);
+              break;
+            }
+          }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          checkWinIfComplete(true);
+        } else {
+          const ch = e.key.toUpperCase();
+          if (/^[A-ZÄÖÜ]$/.test(ch)) {
+            const match = tiles.find(t => t.letter === ch);
+            if (match) {
+              e.preventDefault();
+              placeRackTile(match.id);
+            }
+          }
+        }
+      };
+      window.addEventListener('keydown', activeKeyHandler);
+
+      function renderTileInner(tile, sizeCls) {
+        return `
+          <div class="scrabble-tile ${sizeCls} rounded-xl relative flex items-center justify-center font-extrabold text-ink">
+            <span>${escapeHtml(tile.letter)}</span>
+            <span class="absolute bottom-1 right-1.5 text-[10px] sm:text-[11px] font-bold text-ink/75 leading-none">${tile.points}</span>
+          </div>
+        `;
+      }
+
+      function render() {
+        mount.innerHTML = '';
+
+        // Clue Card
+        const clueCard = document.createElement('div');
+        clueCard.className = 'rounded-2xl bg-paper/80 border border-[#E2D9CC] p-4 sm:p-5 text-center mb-6';
+        clueCard.innerHTML = `
+          <div class="text-[11px] font-bold uppercase tracking-widest text-berry mb-1">Scrabble-Hinweis</div>
+          <p class="font-editorial text-base sm:text-lg text-ink font-semibold leading-snug">${escapeHtml(clueText)}</p>
+        `;
+        mount.appendChild(clueCard);
+
+        const slotSize = targetLen >= 9
+          ? 'w-9 h-11 sm:w-12 sm:h-14 text-base sm:text-xl'
+          : 'w-11 h-13 sm:w-14 sm:h-16 text-lg sm:text-2xl';
+
+        // Scrabble Board Row with Bonus Multipliers
+        const boardWrap = document.createElement('div');
+        boardWrap.className = 'p-3 sm:p-5 rounded-2xl bg-[#E7DEC8]/65 border-2 border-[#CFC2A9] shadow-inner';
+
+        const headerBar = document.createElement('div');
+        headerBar.className = 'flex items-center justify-between text-xs font-bold text-ink/70 mb-3 px-1';
+        headerBar.innerHTML = `
+          <span>Lösungswort (${targetLen} Felder)</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-white/90 border border-[#D8CBB3] text-berry font-extrabold">
+            Scrabble-Wertung: ${computeCurrentPoints()} Punkte
+          </span>
+        `;
+        boardWrap.appendChild(headerBar);
+
+        const rowEl = document.createElement('div');
+        rowEl.id = 'scrabble-board-row';
+        rowEl.className = 'flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5';
+
+        boardSlots.forEach((placedTile, idx) => {
+          const bonus = getScrabbleBonusForSlot(idx, targetLen);
+          const slotBtn = document.createElement('button');
+          slotBtn.type = 'button';
+
+          if (placedTile) {
+            slotBtn.className = 'focus:outline-none';
+            slotBtn.innerHTML = renderTileInner(placedTile, slotSize);
+            slotBtn.addEventListener('click', () => returnBoardTile(idx));
+          } else {
+            slotBtn.className = `${slotSize} rounded-xl border-2 border-dashed flex flex-col items-center justify-center text-center p-1 transition ${bonus.bg}`;
+            slotBtn.innerHTML = bonus.label
+              ? `<span class="text-[9px] sm:text-[10px] font-extrabold uppercase leading-tight">${bonus.label}</span>`
+              : `<span class="text-xs opacity-40">•</span>`;
+          }
+          rowEl.appendChild(slotBtn);
+        });
+
+        boardWrap.appendChild(rowEl);
+        mount.appendChild(boardWrap);
+
+        // Wooden Tile Rack
+        if (!gameOver) {
+          const rackSection = document.createElement('div');
+          rackSection.className = 'mt-7';
+          const rackBar = document.createElement('div');
+          rackBar.className = 'scrabble-rack rounded-2xl px-4 py-4 min-h-[82px] flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 max-w-xl mx-auto';
+
+          if (tiles.length === 0) {
+            rackBar.innerHTML = `<span class="text-xs text-cream/75 italic">Alle Steine liegen auf dem Brett</span>`;
+          } else {
+            tiles.forEach(tile => {
+              const tBtn = document.createElement('button');
+              tBtn.type = 'button';
+              tBtn.className = 'focus:outline-none';
+              tBtn.innerHTML = renderTileInner(tile, 'w-11 h-13 sm:w-13 sm:h-15 text-lg sm:text-xl');
+              tBtn.addEventListener('click', () => placeRackTile(tile.id));
+              rackBar.appendChild(tBtn);
+            });
+          }
+          rackSection.appendChild(rackBar);
+          mount.appendChild(rackSection);
+
+          // Controls
+          const controls = document.createElement('div');
+          controls.className = 'flex flex-wrap items-center justify-center gap-2.5 mt-6';
+          controls.innerHTML = `
+            <button id="sc-shuffle" type="button" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-paper border border-[#D8CFC2] text-ink text-xs sm:text-sm font-semibold transition">
+              ⇄ Bänkchen mischen
+            </button>
+            <button id="sc-reset" type="button" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-paper border border-[#D8CFC2] text-ink text-xs sm:text-sm font-semibold transition">
+              Steine zurücknehmen
+            </button>
+            <button id="sc-hint" type="button" class="px-3.5 py-2.5 rounded-xl bg-goldLight hover:bg-[#F5E7C9] border border-gold/40 text-ink text-xs sm:text-sm font-bold transition">
+              💡 Tipp: Nächster Stein
+            </button>
+            <button id="sc-submit" type="button" class="px-5 py-2.5 rounded-xl bg-berry hover:bg-berryDark text-white text-xs sm:text-sm font-bold transition shadow-xs">
+              Wort legen ✓
+            </button>
+          `;
+          mount.appendChild(controls);
+
+          controls.querySelector('#sc-shuffle').addEventListener('click', () => {
+            tiles = shuffleArray(tiles);
+            render();
+          });
+          controls.querySelector('#sc-reset').addEventListener('click', () => {
+            boardSlots.forEach((t, idx) => {
+              if (t) {
+                tiles.push(t);
+                boardSlots[idx] = null;
+              }
+            });
+            render();
+          });
+          controls.querySelector('#sc-hint').addEventListener('click', () => giveNextLetterHint());
+          controls.querySelector('#sc-submit').addEventListener('click', () => checkWinIfComplete(true));
+        }
+      }
+
+      render();
+    }
+
+    /* =========================================================================
+       ENGINE 4: WORT-KETTE (German 4-Word Compound Chain)
+       ========================================================================= */
+    function mountWortkette(mount, riddle, startSolved) {
+      const rawWords = riddle.data.words || ['WINTER', 'SCHLAF', 'MÜTZE', 'RAND'];
+      const w1 = cleanGermanWord(rawWords[0] || 'WINTER') || 'WINTER';
+      const w2 = cleanGermanWord(rawWords[1] || 'SCHLAF') || 'SCHLAF';
+      const w3 = cleanGermanWord(rawWords[2] || 'MÜTZE') || 'MÜTZE';
+      const w4 = cleanGermanWord(rawWords[3] || 'RAND') || 'RAND';
+      const hintText = (riddle.data.hint || '').trim();
+
+      let chars2 = startSolved ? w2.split('') : new Array(w2.length).fill('');
+      let chars3 = startSolved ? w3.split('') : new Array(w3.length).fill('');
+      let lockedHint2 = new Array(w2.length).fill(false);
+      let lockedHint3 = new Array(w3.length).fill(false);
+      let hintVisible = false;
+      let gameOver = startSolved;
+
+      function focusBox(rowNum, charIdx) {
+        const el = document.getElementById(`wk-input-${rowNum}-${charIdx}`);
+        if (el) el.focus();
+      }
+
+      function checkChain(manual = false) {
+        if (gameOver) return;
+        const g2 = chars2.join('');
+        const g3 = chars3.join('');
+        if (g2.length < w2.length || g3.length < w3.length) {
+          if (manual) showToast('Bitte fülle alle Buchstabenkästchen der beiden Brückenwörter aus.', 'info');
+          return;
+        }
+        if (g2 === w2 && g3 === w3) {
+          gameOver = true;
+          render();
+          markRiddleSolved(riddle.id, riddle.isBirthday);
+        } else if (manual) {
+          if (g2 === w2 && g3 !== w3) {
+            showToast('Wort 2 stimmt schon! Schau dir Wort 3 noch einmal an.', 'warn');
+          } else if (g2 !== w2 && g3 === w3) {
+            showToast('Wort 3 stimmt schon! Schau dir Wort 2 noch einmal an.', 'warn');
+          } else {
+            showToast('Noch nicht ganz die gesuchte Wort-Kette.', 'warn');
+          }
+        }
+      }
+
+      function revealOneLetter() {
+        if (gameOver) return;
+        for (let i = 0; i < w2.length; i++) {
+          if (chars2[i] !== w2[i]) {
+            chars2[i] = w2[i];
+            lockedHint2[i] = true;
+            render();
+            checkChain(false);
+            return;
+          }
+        }
+        for (let i = 0; i < w3.length; i++) {
+          if (chars3[i] !== w3[i]) {
+            chars3[i] = w3[i];
+            lockedHint3[i] = true;
+            render();
+            checkChain(false);
+            return;
+          }
+        }
+      }
+
+      function buildFixedWordPill(label, word, accentClass) {
+        return `
+          <div class="rounded-2xl border px-5 py-3.5 text-center ${accentClass}">
+            <div class="text-[11px] font-bold uppercase tracking-widest opacity-75 mb-1">${label}</div>
+            <div class="text-xl sm:text-2xl font-extrabold tracking-widest">${escapeHtml(word)}</div>
+          </div>
+        `;
+      }
+
+      function renderEditableRow(rowNum, targetWord, charArr, lockedArr, label) {
+        const wrap = document.createElement('div');
+        wrap.className = 'rounded-2xl bg-paper/75 border border-[#E2D9CC] p-4 text-center';
+        const header = document.createElement('div');
+        header.className = 'text-xs font-bold uppercase tracking-wider text-berry mb-2.5';
+        header.textContent = `${label} (${targetWord.length} Buchstaben)`;
+        wrap.appendChild(header);
+
+        const boxes = document.createElement('div');
+        boxes.className = 'flex flex-wrap items-center justify-center gap-1.5 sm:gap-2';
+
+        for (let i = 0; i < targetWord.length; i++) {
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.maxLength = 1;
+          inp.id = `wk-input-${rowNum}-${i}`;
+          inp.value = charArr[i] || '';
+          inp.disabled = gameOver || lockedArr[i];
+          inp.autocomplete = 'off';
+
+          const isSolvedOrHint = gameOver || lockedArr[i];
+          inp.className = `w-9 h-11 sm:w-11 sm:h-13 rounded-xl border-2 text-center text-lg sm:text-xl font-extrabold uppercase focus:outline-none transition ${
+            isSolvedOrHint
+              ? 'bg-pine text-white border-pine'
+              : 'bg-white text-ink border-[#D5C9B8] focus:border-berry'
+          }`;
+
+          inp.addEventListener('input', (e) => {
+            const cleaned = cleanGermanWord(e.target.value);
+            const ch = cleaned.slice(-1);
+            charArr[i] = ch;
+            e.target.value = ch;
+            if (ch) {
+              if (i + 1 < targetWord.length) {
+                focusBox(rowNum, i + 1);
+              } else if (rowNum === 2) {
+                focusBox(3, 0);
+              }
+            }
+            // Auto-win if exact match completed
+            if (chars2.join('') === w2 && chars3.join('') === w3) {
+              checkChain(false);
+            }
+          });
+
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !charArr[i]) {
+              e.preventDefault();
+              if (i > 0) {
+                if (!lockedArr[i - 1]) charArr[i - 1] = '';
+                render();
+                focusBox(rowNum, i - 1);
+              } else if (rowNum === 3) {
+                focusBox(2, w2.length - 1);
+              }
+            } else if (e.key === 'ArrowLeft' && i > 0) {
+              focusBox(rowNum, i - 1);
+            } else if (e.key === 'ArrowRight' && i + 1 < targetWord.length) {
+              focusBox(rowNum, i + 1);
+            } else if (e.key === 'Enter') {
+              checkChain(true);
+            }
+          });
+
+          boxes.appendChild(inp);
+        }
+
+        wrap.appendChild(boxes);
+        return wrap;
+      }
+
+      function render() {
+        mount.innerHTML = '';
+
+        const note = document.createElement('p');
+        note.className = 'text-xs text-ink/60 text-center max-w-lg mx-auto mb-5';
+        note.textContent = 'Hinweis: Jedes Wort bildet mit dem nächsten ein zusammengesetztes Wort (Grundform ohne Fugen-s/-n, z. B. LIEBE + BRIEF = Liebesbrief).';
+        mount.appendChild(note);
+
+        const chainStack = document.createElement('div');
+        chainStack.className = 'max-w-lg mx-auto space-y-2.5';
+
+        // Word 1
+        const w1Div = document.createElement('div');
+        w1Div.innerHTML = buildFixedWordPill('1. Startwort', w1, 'bg-berryLight/65 border-berry/25 text-ink');
+        chainStack.appendChild(w1Div);
+
+        // Connector
+        const c1 = document.createElement('div');
+        c1.className = 'text-center text-berry font-bold text-sm';
+        c1.textContent = '↓ bildet Kompositum mit ↓';
+        chainStack.appendChild(c1);
+
+        // Word 2 (Editable)
+        chainStack.appendChild(renderEditableRow(2, w2, chars2, lockedHint2, '2. Erstes Brückenwort'));
+
+        const c2 = document.createElement('div');
+        c2.className = 'text-center text-berry font-bold text-sm';
+        c2.textContent = '↓ bildet Kompositum mit ↓';
+        chainStack.appendChild(c2);
+
+        // Word 3 (Editable)
+        chainStack.appendChild(renderEditableRow(3, w3, chars3, lockedHint3, '3. Zweites Brückenwort'));
+
+        const c3 = document.createElement('div');
+        c3.className = 'text-center text-berry font-bold text-sm';
+        c3.textContent = '↓ bildet Kompositum mit ↓';
+        chainStack.appendChild(c3);
+
+        // Word 4
+        const w4Div = document.createElement('div');
+        w4Div.innerHTML = buildFixedWordPill('4. Zielwort', w4, 'bg-pineLight/75 border-pine/25 text-ink');
+        chainStack.appendChild(w4Div);
+
+        mount.appendChild(chainStack);
+
+        if (hintText && hintVisible) {
+          const hBox = document.createElement('div');
+          hBox.className = 'max-w-lg mx-auto mt-4 px-4 py-3 rounded-2xl bg-goldLight/80 border border-gold/40 text-sm text-ink/85 text-center animate-pop';
+          hBox.innerHTML = `<strong>Tipp:</strong> ${escapeHtml(hintText)}`;
+          mount.appendChild(hBox);
+        }
+
+        if (!gameOver) {
+          const controls = document.createElement('div');
+          controls.className = 'flex flex-wrap items-center justify-center gap-2.5 mt-6';
+          controls.innerHTML = `
+            ${
+              hintText
+                ? `<button id="wk-text-hint" type="button" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-paper border border-[#D8CFC2] text-ink text-xs sm:text-sm font-semibold transition">
+                     💬 ${hintVisible ? 'Hinweis verbergen' : 'Wort-Hinweis'}
+                   </button>`
+                : ''
+            }
+            <button id="wk-letter-hint" type="button" class="px-3.5 py-2.5 rounded-xl bg-goldLight hover:bg-[#F5E7C9] border border-gold/40 text-ink text-xs sm:text-sm font-bold transition">
+              💡 1 Buchstaben aufdecken
+            </button>
+            <button id="wk-submit" type="button" class="px-6 py-2.5 rounded-xl bg-berry hover:bg-berryDark text-white text-xs sm:text-sm font-bold transition shadow-xs">
+              Kette prüfen ✓
+            </button>
+          `;
+          mount.appendChild(controls);
+
+          if (hintText) {
+            controls.querySelector('#wk-text-hint').addEventListener('click', () => {
+              hintVisible = !hintVisible;
+              render();
+            });
+          }
+          controls.querySelector('#wk-letter-hint').addEventListener('click', () => revealOneLetter());
+          controls.querySelector('#wk-submit').addEventListener('click', () => checkChain(true));
+        }
+      }
+
+      render();
+    }
+
+    /* =========================================================================
+       VISUAL EDITOR MODAL & STANDALONE GIFT HTML EXPORTER
+       ========================================================================= */
+    function requestEditorAccess(targetRiddleId = null) {
+      const pin = (appConfig.settings.creatorPin || '').trim();
+      if (pin && !sessionPinUnlocked) {
+        const modal = document.getElementById('pin-modal');
+        const inp = document.getElementById('pin-input');
+        const err = document.getElementById('pin-error');
+        inp.value = '';
+        err.classList.add('hidden');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        inp.focus();
+
+        const submitPin = () => {
+          if (inp.value.trim() === pin) {
+            sessionPinUnlocked = true;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            openEditorModal(targetRiddleId);
+          } else {
+            err.classList.remove('hidden');
+          }
+        };
+
+        document.getElementById('btn-pin-submit').onclick = submitPin;
+        inp.onkeydown = (e) => {
+          if (e.key === 'Enter') submitPin();
+        };
+        return;
+      }
+      openEditorModal(targetRiddleId);
+    }
+
+    function openEditorModal(selectRiddleId = null) {
+      if (selectRiddleId) {
+        editorSelectedRiddleId = selectRiddleId;
+      } else if (!editorSelectedRiddleId || !appConfig.riddles.some(r => r.id === editorSelectedRiddleId)) {
+        editorSelectedRiddleId = appConfig.riddles[0]?.id || null;
+      }
+
+      switchEditorTab('riddles');
+      populateGeneralSettingsForm();
+      renderEditorSidebar();
+      renderEditorRiddleForm();
+
+      document.getElementById('editor-modal').classList.remove('hidden');
+    }
+
+    function closeEditorModal() {
+      document.getElementById('editor-modal').classList.add('hidden');
+      renderHeaderAndProgress();
+      if (currentRiddleId) {
+        openRiddleStage(currentRiddleId);
+      } else {
+        renderCalendarGrid();
+      }
+    }
+
+    function switchEditorTab(tabName) {
+      document.querySelectorAll('.editor-tab-btn').forEach(btn => {
+        const active = btn.dataset.editorTab === tabName;
+        btn.className = `editor-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+          active ? 'bg-berry text-white shadow-2xs' : 'bg-white text-ink/75 hover:text-ink'
+        }`;
+      });
+
+      ['riddles', 'settings', 'export'].forEach(panel => {
+        const el = document.getElementById(`editor-panel-${panel}`);
+        if (panel === tabName) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+    }
+
+    function renderEditorSidebar() {
+      document.getElementById('editor-riddle-count').textContent = appConfig.riddles.length;
+      const list = document.getElementById('editor-riddle-list');
+      list.innerHTML = '';
+
+      appConfig.riddles.forEach((r, idx) => {
+        const active = r.id === editorSelectedRiddleId;
+        const meta = GAME_TYPE_META[r.type] || GAME_TYPE_META.viererkette;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+          active
+            ? 'bg-berryLight border-berry text-ink font-bold'
+            : 'bg-cream/40 hover:bg-paper border-transparent text-ink/80'
+        }`;
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold ${active ? 'text-berry' : 'text-ink/55'}">
+              #${idx + 1} • ${escapeHtml(formatDateRangeLabel(r.startDate, r.endDate))} ${r.isBirthday ? '🎂' : ''}
+            </div>
+            <div class="text-xs sm:text-sm truncate">${escapeHtml(r.title || 'Unbenannt')}</div>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-md bg-white border border-[#E5DEC9] shrink-0">${meta.icon}</span>
+        `;
+        btn.addEventListener('click', () => {
+          editorSelectedRiddleId = r.id;
+          renderEditorSidebar();
+          renderEditorRiddleForm();
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function ensureGameTypeDefaultData(riddle, newType) {
+      if (newType === 'viererkette') {
+        if (!Array.isArray(riddle.data?.categories) || riddle.data.categories.length !== 4) {
+          riddle.data = {
+            categories: [
+              { name: 'Kategorie 1', words: ['WORT A', 'WORT B', 'WORT C', 'WORT D'] },
+              { name: 'Kategorie 2', words: ['BEGRIFF 1', 'BEGRIFF 2', 'BEGRIFF 3', 'BEGRIFF 4'] },
+              { name: 'Kategorie 3', words: ['SONNE', 'MOND', 'STERNE', 'WOLKE'] },
+              { name: 'Kategorie 4', words: ['HERZ', 'LIEBE', 'GLÜCK', 'KUSS'] }
+            ]
+          };
+        }
+      } else if (newType === 'wordle') {
+        if (!riddle.data?.word) {
+          riddle.data = { word: 'LIEBLING', maxAttempts: 6, hint: 'Ein persönlicher Hinweis...' };
+        }
+      } else if (newType === 'scrabble') {
+        if (!riddle.data?.word || riddle.data?.clue === undefined) {
+          riddle.data = {
+            word: cleanGermanWord(riddle.data?.word || 'SCHATZ') || 'SCHATZ',
+            decoys: 'ER',
+            clue: 'Dein persönlicher Rätsel-Hinweis für das Scrabble-Bänkchen.'
+          };
+        }
+      } else if (newType === 'wortkette') {
+        if (!Array.isArray(riddle.data?.words) || riddle.data.words.length !== 4) {
+          riddle.data = {
+            words: ['WINTER', 'GARTEN', 'ZAUN', 'KÖNIG'],
+            hint: 'Wintergarten → Gartenzaun → Zaunkönig'
+          };
+        }
+      }
+    }
+
+    function renderEditorRiddleForm() {
+      const idx = appConfig.riddles.findIndex(r => r.id === editorSelectedRiddleId);
+      if (idx === -1) return;
+      const riddle = appConfig.riddles[idx];
+
+      document.getElementById('ed-riddle-badge').textContent = `Station #${idx + 1} (${formatDateRangeLabel(riddle.startDate, riddle.endDate)})`;
+      document.getElementById('ed-riddle-heading').textContent = riddle.title || 'Station bearbeiten';
+
+      const titleInp = document.getElementById('ed-title');
+      const startInp = document.getElementById('ed-start-date');
+      const endInp = document.getElementById('ed-end-date');
+      const typeSel = document.getElementById('ed-type');
+      const bdayChk = document.getElementById('ed-is-birthday');
+      const rewTitleInp = document.getElementById('ed-reward-title');
+      const rewMsgInp = document.getElementById('ed-reward-message');
+
+      titleInp.value = riddle.title || '';
+      startInp.value = riddle.startDate || '';
+      endInp.value = riddle.endDate || '';
+      typeSel.value = riddle.type || 'viererkette';
+      bdayChk.checked = Boolean(riddle.isBirthday);
+      rewTitleInp.value = riddle.rewardTitle || '';
+      rewMsgInp.value = riddle.rewardMessage || '';
+
+      titleInp.oninput = () => {
+        riddle.title = titleInp.value;
+        document.getElementById('ed-riddle-heading').textContent = riddle.title || 'Station bearbeiten';
+        saveConfigToLocal();
+        renderEditorSidebar();
+      };
+      startInp.onchange = () => {
+        riddle.startDate = startInp.value;
+        saveConfigToLocal();
+        renderEditorSidebar();
+      };
+      endInp.onchange = () => {
+        riddle.endDate = endInp.value;
+        saveConfigToLocal();
+        renderEditorSidebar();
+      };
+      bdayChk.onchange = () => {
+        riddle.isBirthday = bdayChk.checked;
+        saveConfigToLocal();
+        renderEditorSidebar();
+      };
+      rewTitleInp.oninput = () => {
+        riddle.rewardTitle = rewTitleInp.value;
+        saveConfigToLocal();
+      };
+      rewMsgInp.oninput = () => {
+        riddle.rewardMessage = rewMsgInp.value;
+        saveConfigToLocal();
+      };
+      typeSel.onchange = () => {
+        riddle.type = typeSel.value;
+        ensureGameTypeDefaultData(riddle, riddle.type);
+        saveConfigToLocal();
+        renderEditorSidebar();
+        renderGameSpecificEditorFields(riddle);
+      };
+
+      renderGameSpecificEditorFields(riddle);
+    }
+
+    function renderGameSpecificEditorFields(riddle) {
+      const box = document.getElementById('ed-game-fields');
+      box.innerHTML = '';
+
+      if (riddle.type === 'viererkette') {
+        ensureGameTypeDefaultData(riddle, 'viererkette');
+        const intro = document.createElement('div');
+        intro.className = 'text-xs text-ink/70 font-medium';
+        intro.textContent = 'Trage hier die 4 Kategorien mit jeweils 4 Begriffen ein (im Spiel werden alle 16 Karten automatisch gemischt):';
+        box.appendChild(intro);
+
+        riddle.data.categories.forEach((cat, cIdx) => {
+          const color = VIERERKETTE_COLORS[cIdx % 4];
+          const catCard = document.createElement('div');
+          catCard.className = `p-3.5 rounded-xl border ${color.bg} ${color.border} space-y-2.5`;
+          catCard.innerHTML = `
+            <div>
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider ${color.text} mb-1">
+                Gruppe ${cIdx + 1} – Oberbegriff / Lösungstitel
+              </label>
+              <input data-vk-cat="${cIdx}" type="text" value="${escapeHtml(cat.name)}" class="w-full px-3 py-1.5 rounded-lg bg-white/95 border border-black/15 text-xs sm:text-sm font-bold text-ink" placeholder="z.B. Unser Sonntagsfrühstück">
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${[0, 1, 2, 3]
+                .map(
+                  wIdx => `
+                <input data-vk-word="${cIdx}_${wIdx}" type="text" value="${escapeHtml(cat.words[wIdx] || '')}" class="px-2.5 py-1.5 rounded-lg bg-white/95 border border-black/15 text-xs font-extrabold uppercase text-center text-ink" placeholder="Begriff ${wIdx + 1}">
+              `
+                )
+                .join('')}
+            </div>
+          `;
+          box.appendChild(catCard);
+        });
+
+        box.querySelectorAll('[data-vk-cat]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const cIdx = Number(inp.dataset.vkCat);
+            riddle.data.categories[cIdx].name = inp.value;
+            saveConfigToLocal();
+          });
+        });
+        box.querySelectorAll('[data-vk-word]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const [cIdx, wIdx] = inp.dataset.vkWord.split('_').map(Number);
+            riddle.data.categories[cIdx].words[wIdx] = inp.value.toUpperCase();
+            saveConfigToLocal();
+          });
+        });
+      } else if (riddle.type === 'wordle') {
+        ensureGameTypeDefaultData(riddle, 'wordle');
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">Geheimes Lösungswort (4–10 Buchstaben, A–Z &amp; ÄÖÜ)</label>
+              <input id="ed-wd-word" type="text" maxlength="10" value="${escapeHtml(riddle.data.word)}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8CFC2] text-base font-extrabold uppercase tracking-widest" placeholder="z.B. LIEBLING">
+              <p id="ed-wd-info" class="text-[11px] text-pine font-semibold mt-1"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">Versuche (Zeilen)</label>
+              <input id="ed-wd-attempts" type="number" min="4" max="8" value="${Number(riddle.data.maxAttempts) || 6}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8CFC2] text-sm font-bold">
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">Optionaler Tipp-Button im Spiel</label>
+              <input id="ed-wd-hint" type="text" value="${escapeHtml(riddle.data.hint || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#D8CFC2] text-sm" placeholder="z.B. Unser liebstes Reiseziel im letzten Sommer...">
+            </div>
+          </div>
+        `;
+
+        const wInp = box.querySelector('#ed-wd-word');
+        const wInfo = box.querySelector('#ed-wd-info');
+        const updateInfo = () => {
+          const cleaned = cleanGermanWord(wInp.value).slice(0, 10);
+          riddle.data.word = cleaned || 'LIEBE';
+          wInfo.textContent = `Das Spielfeld passt sich automatisch auf ${riddle.data.word.length} Spalten an.`;
+          saveConfigToLocal();
+        };
+        updateInfo();
+        wInp.addEventListener('input', updateInfo);
+
+        box.querySelector('#ed-wd-attempts').addEventListener('input', (e) => {
+          riddle.data.maxAttempts = Math.min(8, Math.max(4, Number(e.target.value) || 6));
+          saveConfigToLocal();
+        });
+        box.querySelector('#ed-wd-hint').addEventListener('input', (e) => {
+          riddle.data.hint = e.target.value;
+          saveConfigToLocal();
+        });
+      } else if (riddle.type === 'scrabble') {
+        ensureGameTypeDefaultData(riddle, 'scrabble');
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">Zielwort auf dem Scrabble-Brett (3–12 Buchstaben)</label>
+              <input id="ed-sc-word" type="text" maxlength="12" value="${escapeHtml(riddle.data.word)}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8CFC2] text-base font-extrabold uppercase tracking-widest" placeholder="z.B. VORFREUDE">
+              <p id="ed-sc-score" class="text-[11px] text-pine font-semibold mt-1"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">Ablenkungs-Steine (0–3)</label>
+              <input id="ed-sc-decoys" type="text" maxlength="3" value="${escapeHtml(riddle.data.decoys || '')}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8CFC2] text-base font-extrabold uppercase tracking-widest" placeholder="z.B. RN">
+              <p class="text-[11px] text-ink/55 mt-1">Extra-Buchstaben auf dem Bänkchen</p>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">Rätselfrage / Hinweis über dem Scrabble-Brett</label>
+              <textarea id="ed-sc-clue" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#D8CFC2] text-sm" placeholder="Beschreibe das gesuchte Wort charmant...">${escapeHtml(riddle.data.clue || '')}</textarea>
+            </div>
+          </div>
+        `;
+
+        const wInp = box.querySelector('#ed-sc-word');
+        const dInp = box.querySelector('#ed-sc-decoys');
+        const scoreLbl = box.querySelector('#ed-sc-score');
+        const refreshScrabblePreview = () => {
+          const cleaned = cleanGermanWord(wInp.value).slice(0, 12) || 'GLÜCK';
+          riddle.data.word = cleaned;
+          scoreLbl.textContent = `Wortlänge: ${cleaned.length} Steine • Scrabble-Wertung inkl. Bonusfeldern: ${calculateScrabbleScore(cleaned)} Punkte`;
+          saveConfigToLocal();
+        };
+        refreshScrabblePreview();
+        wInp.addEventListener('input', refreshScrabblePreview);
+        dInp.addEventListener('input', () => {
+          riddle.data.decoys = cleanGermanWord(dInp.value).slice(0, 3);
+          saveConfigToLocal();
+        });
+        box.querySelector('#ed-sc-clue').addEventListener('input', (e) => {
+          riddle.data.clue = e.target.value;
+          saveConfigToLocal();
+        });
+      } else if (riddle.type === 'wortkette') {
+        ensureGameTypeDefaultData(riddle, 'wortkette');
+        const words = riddle.data.words;
+        box.innerHTML = `
+          <div class="space-y-3">
+            <p class="text-xs text-ink/70">Wort 1 und Wort 4 sind sichtbar – deine Freundin rätselt Wort 2 und Wort 3:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-ink/70 mb-1">1. Startwort (sichtbar)</label>
+                <input id="ed-wk-0" type="text" value="${escapeHtml(words[0])}" class="w-full px-3 py-2 rounded-xl bg-white border border-[#D8CFC2] text-sm font-extrabold uppercase">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-berry mb-1">2. Brückenwort 1 (zu erraten)</label>
+                <input id="ed-wk-1" type="text" value="${escapeHtml(words[1])}" class="w-full px-3 py-2 rounded-xl bg-white border border-berry/40 text-sm font-extrabold uppercase">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-berry mb-1">3. Brückenwort 2 (zu erraten)</label>
+                <input id="ed-wk-2" type="text" value="${escapeHtml(words[2])}" class="w-full px-3 py-2 rounded-xl bg-white border border-berry/40 text-sm font-extrabold uppercase">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-ink/70 mb-1">4. Zielwort (sichtbar)</label>
+                <input id="ed-wk-3" type="text" value="${escapeHtml(words[3])}" class="w-full px-3 py-2 rounded-xl bg-white border border-[#D8CFC2] text-sm font-extrabold uppercase">
+              </div>
+            </div>
+            <div id="ed-wk-preview" class="text-xs font-bold text-pine bg-pineLight/70 px-3.5 py-2 rounded-xl"></div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-ink/75 mb-1">Optionaler Wort-Hinweis</label>
+              <input id="ed-wk-hint" type="text" value="${escapeHtml(riddle.data.hint || '')}" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#D8CFC2] text-sm" placeholder="Umschreibe die beiden Brückenwörter...">
+            </div>
+          </div>
+        `;
+
+        const previewEl = box.querySelector('#ed-wk-preview');
+        const updateChainPreview = () => {
+          const w = [0, 1, 2, 3].map(i => cleanGermanWord(box.querySelector(`#ed-wk-${i}`).value) || 'WORT');
+          riddle.data.words = w;
+          previewEl.textContent = `Komposita-Vorschau: ${w[0]}+${w[1]} → ${w[1]}+${w[2]} → ${w[2]}+${w[3]}`;
+          saveConfigToLocal();
+        };
+        updateChainPreview();
+        [0, 1, 2, 3].forEach(i => {
+          box.querySelector(`#ed-wk-${i}`).addEventListener('input', updateChainPreview);
+        });
+        box.querySelector('#ed-wk-hint').addEventListener('input', (e) => {
+          riddle.data.hint = e.target.value;
+          saveConfigToLocal();
+        });
+      }
+    }
+
+    function populateGeneralSettingsForm() {
+      const s = appConfig.settings;
+      const rec = document.getElementById('set-recipient');
+      const sig = document.getElementById('set-signature');
+      const tit = document.getElementById('set-title');
+      const sub = document.getElementById('set-subtitle');
+      const bday = document.getElementById('set-birthday-date');
+      const pin = document.getElementById('set-pin');
+      const dlock = document.getElementById('set-datelock');
+      const gmode = document.getElementById('set-giftmode');
+
+      rec.value = s.recipientBadge || '';
+      sig.value = s.signature || '';
+      tit.value = s.title || '';
+      sub.value = s.subtitle || '';
+      bday.value = s.birthdayDate || '2027-02-02';
+      pin.value = s.creatorPin || '';
+      dlock.checked = Boolean(s.dateLockEnabled);
+      gmode.checked = Boolean(s.giftMode);
+
+      rec.oninput = () => { s.recipientBadge = rec.value; saveConfigToLocal(); };
+      sig.oninput = () => { s.signature = sig.value; saveConfigToLocal(); };
+      tit.oninput = () => { s.title = tit.value; saveConfigToLocal(); };
+      sub.oninput = () => { s.subtitle = sub.value; saveConfigToLocal(); };
+      bday.onchange = () => { s.birthdayDate = bday.value; saveConfigToLocal(); };
+      pin.oninput = () => { s.creatorPin = pin.value.trim(); saveConfigToLocal(); };
+      dlock.onchange = () => { s.dateLockEnabled = dlock.checked; saveConfigToLocal(); };
+      gmode.onchange = () => { s.giftMode = gmode.checked; saveConfigToLocal(); };
+    }
+
+    /* -------------------------------------------------------------------------
+       STANDALONE GIFT HTML EXPORT (Clones DOM, clears transient state, embeds JSON)
+       ------------------------------------------------------------------------- */
+    function exportStandaloneGiftHTML() {
+      try {
+        // Prepare clean gift configuration payload
+        const giftPayload = JSON.parse(JSON.stringify(appConfig));
+        giftPayload.exportTimestamp = Date.now() + 1000;
+        giftPayload.settings.dateLockEnabled = true;
+        giftPayload.settings.giftMode = true;
+
+        // Safely serialize & escape closing script tags
+        const safeJson = JSON.stringify(giftPayload, null, 2).replace(/<\/script>/gi, '<\\/script>');
+
+        // Clone entire document tree so live app isn't disrupted
+        const docClone = document.documentElement.cloneNode(true);
+
+        // Inject embedded JSON
+        const embeddedScript = docClone.querySelector('#embedded-gift-data');
+        if (embeddedScript) {
+          embeddedScript.textContent = safeJson;
+        }
+
+        // Clear transient rendered DOM containers so downloaded file boots crisp & clean
+        const clearIds = ['riddle-grid', 'game-mount', 'toast-container', 'editor-riddle-list', 'ed-game-fields'];
+        clearIds.forEach(id => {
+          const node = docClone.querySelector(`#${id}`);
+          if (node) node.innerHTML = '';
+        });
+
+        // Reset modal/view visibility classes on clone
+        const hideIds = ['puzzle-view', 'reward-card', 'editor-modal', 'pin-modal', 'confirm-modal', 'creator-banner', 'confetti-canvas'];
+        hideIds.forEach(id => {
+          const node = docClone.querySelector(`#${id}`);
+          if (node) {
+            node.classList.add('hidden');
+            node.classList.remove('flex');
+          }
+        });
+        const calView = docClone.querySelector('#calendar-view');
+        if (calView) calView.classList.remove('hidden');
+
+        const finalHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Raetselreise_Geschenk.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        showToast('🎁 Raetselreise_Geschenk.html wurde heruntergeladen!', 'success');
+      } catch (err) {
+        console.error('Export-Fehler:', err);
+        showToast('Beim Erstellen der Geschenk-Datei ist ein Fehler aufgetreten.', 'warn');
+      }
+    }
+
+    /* -------------------------------------------------------------------------
+       CONFETTI CELEBRATION ENGINE
+       ------------------------------------------------------------------------- */
+    function launchConfetti(particleCount = 90, goldenTheme = false) {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.remove('hidden');
+
+      const palette = goldenTheme
+        ? ['#D4A359', '#F4D06F', '#8B263E', '#FFF3B0', '#E07A5F']
+        : ['#8B263E', '#2D5A4C', '#D4A359', '#E8A598', '#6B9080'];
+
+      const particles = Array.from({ length: particleCount }, () => ({
+        x: window.innerWidth * (0.2 + Math.random() * 0.6),
+        y: window.innerHeight * 0.35,
+        vx: (Math.random() - 0.5) * 13,
+        vy: -Math.random() * 13 - 4,
+        size: 6 + Math.random() * 6,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.25,
+        gravity: 0.32 + Math.random() * 0.1
+      }));
+
+      let frame = 0;
+      function step() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.99;
+          p.rot += p.vRot;
+
+          if (p.y < canvas.height + 30) alive = true;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+
+        if (alive && frame < 210) {
+          requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add('hidden');
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* -------------------------------------------------------------------------
+       EVENT WIRING & INITIALIZATION
+       ------------------------------------------------------------------------- */
+    function bindGlobalEvents() {
+      // Quick lock toggle in creator banner
+      document.getElementById('btn-toggle-lock-quick').addEventListener('click', () => {
+        appConfig.settings.dateLockEnabled = !appConfig.settings.dateLockEnabled;
+        saveConfigToLocal();
+        renderHeaderAndProgress();
+        if (!currentRiddleId) renderCalendarGrid();
+        showToast(
+          appConfig.settings.dateLockEnabled
+            ? 'Datums-Sperre aktiv: Zukünftige Türchen sind verschlossen.'
+            : 'Test-Modus aktiv: Alle 19 Rätsel sind sofort spielbar.',
+          'info'
+        );
+      });
+
+      // Open editor buttons
+      document.getElementById('btn-open-editor-top').addEventListener('click', () => requestEditorAccess(currentRiddleId));
+      document.getElementById('btn-footer-editor').addEventListener('click', () => requestEditorAccess(currentRiddleId));
+      document.getElementById('btn-edit-this-riddle').addEventListener('click', () => requestEditorAccess(currentRiddleId));
+      document.getElementById('btn-close-editor').addEventListener('click', closeEditorModal);
+
+      // PIN cancel
+      document.getElementById('btn-pin-cancel').addEventListener('click', () => {
+        const modal = document.getElementById('pin-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      // Confirm modal buttons
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        const fn = confirmCallback;
+        closeConfirmModal();
+        if (typeof fn === 'function') fn();
+      });
+
+      // Stage navigation
+      document.getElementById('btn-back-calendar').addEventListener('click', showCalendarView);
+      document.getElementById('btn-reward-back').addEventListener('click', showCalendarView);
+      document.getElementById('btn-reset-this-riddle').addEventListener('click', () => {
+        if (currentRiddleId) openRiddleStage(currentRiddleId, true);
+      });
+
+      // Editor tabs
+      document.querySelectorAll('.editor-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchEditorTab(btn.dataset.editorTab));
+      });
+
+      // Test selected riddle right from editor
+      document.getElementById('btn-test-this-riddle').addEventListener('click', () => {
+        const targetId = editorSelectedRiddleId;
+        document.getElementById('editor-modal').classList.add('hidden');
+        renderHeaderAndProgress();
+        openRiddleStage(targetId, true);
+      });
+
+      // Add new riddle station
+      document.getElementById('btn-add-riddle').addEventListener('click', () => {
+        const maxId = appConfig.riddles.reduce((m, r) => Math.max(m, r.id), 0);
+        const newRiddle = {
+          id: maxId + 1,
+          title: `Neue Rätsel-Station #${appConfig.riddles.length + 1}`,
+          startDate: '2027-02-02',
+          endDate: '2027-02-02',
+          type: 'wordle',
+          isBirthday: false,
+          data: {
+            word: 'HERZBLATT',
+            maxAttempts: 6,
+            hint: 'Ein liebevolles Wort für dich.'
+          },
+          rewardTitle: 'Für dich!',
+          rewardMessage: 'Hier steht deine persönliche Botschaft.'
+        };
+        appConfig.riddles.push(newRiddle);
+        editorSelectedRiddleId = newRiddle.id;
+        saveConfigToLocal();
+        renderEditorSidebar();
+        renderEditorRiddleForm();
+        showToast('Neue Station hinzugefügt.', 'success');
+      });
+
+      // Delete selected riddle station
+      document.getElementById('btn-delete-riddle').addEventListener('click', () => {
+        if (appConfig.riddles.length <= 1) {
+          showToast('Mindestens ein Rätsel muss im Kalender bleiben.', 'warn');
+          return;
+        }
+        const r = appConfig.riddles.find(x => x.id === editorSelectedRiddleId);
+        openConfirmModal(
+          'Station wirklich löschen?',
+          `Möchtest du „${r ? r.title : 'diese Station'}“ wirklich aus dem Kalender entfernen?`,
+          () => {
+            appConfig.riddles = appConfig.riddles.filter(x => x.id !== editorSelectedRiddleId);
+            editorSelectedRiddleId = appConfig.riddles[0].id;
+            saveConfigToLocal();
+            renderEditorSidebar();
+            renderEditorRiddleForm();
+            showToast('Station wurde entfernt.', 'info');
+          }
+        );
+      });
+
+      // Gift HTML Export Buttons
+      document.getElementById('btn-export-gift-top').addEventListener('click', exportStandaloneGiftHTML);
+      document.getElementById('btn-export-gift-main').addEventListener('click', exportStandaloneGiftHTML);
+
+      // JSON Backup Export
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(appConfig, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'raetselreise_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('JSON-Backup gespeichert.', 'success');
+      });
+
+      // JSON Backup Import
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result));
+            if (!imported || !Array.isArray(imported.riddles) || !imported.settings) {
+              showToast('Ungültige JSON-Datei.', 'warn');
+              return;
+            }
+            appConfig = imported;
+            editorSelectedRiddleId = appConfig.riddles[0]?.id || null;
+            saveConfigToLocal();
+            populateGeneralSettingsForm();
+            renderEditorSidebar();
+            renderEditorRiddleForm();
+            renderHeaderAndProgress();
+            renderCalendarGrid();
+            showToast('Backup erfolgreich geladen!', 'success');
+          } catch (err) {
+            showToast('JSON-Datei konnte nicht gelesen werden.', 'warn');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Reset all solved checkmarks
+      document.getElementById('btn-reset-progress-all').addEventListener('click', () => {
+        openConfirmModal(
+          'Spielstand zurücksetzen?',
+          'Alle „Gelöst“-Markierungen in deinem Browser werden zurückgesetzt (deine eigenen Rätseltexte bleiben selbstverständlich erhalten).',
+          () => {
+            playerProgress = { solvedIds: {} };
+            saveProgressToLocal();
+            renderHeaderAndProgress();
+            renderCalendarGrid();
+            showToast('Alle Spielstände wurden auf Anfang gesetzt.', 'success');
+          }
+        );
+      });
+
+      // Restore original 19 template riddles
+      document.getElementById('btn-restore-defaults').addEventListener('click', () => {
+        openConfirmModal(
+          'Original-Vorlage wiederherstellen?',
+          'Achtung: Dadurch werden alle 19 Rätsel und Texte wieder auf die ursprüngliche Vorlage zurückgesetzt.',
+          () => {
+            appConfig = getDefaultData();
+            playerProgress = { solvedIds: {} };
+            editorSelectedRiddleId = appConfig.riddles[0].id;
+            saveConfigToLocal();
+            saveProgressToLocal();
+            populateGeneralSettingsForm();
+            renderEditorSidebar();
+            renderEditorRiddleForm();
+            renderHeaderAndProgress();
+            renderCalendarGrid();
+            showToast('Alle 19 Original-Rätsel wurden wiederhergestellt.', 'info');
+          }
+        );
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadInitialState();
+      bindGlobalEvents();
+      renderHeaderAndProgress();
+      renderCalendarGrid();
     });
-  }
-
-  $("#save").onclick = savePuzzle;
-  $("#newPuzzle").onclick = () => buildEditor(blank());
-  $("#testPlay").onclick = () => { const p=savePuzzle(); if(p){ show("play"); fillSelect(p.id); startGame(p); } };
-  $("#copyLink").onclick = async () => {
-    const p=readEditor(); const err=check(p); if(err){ toast(err); return; }
-    const url=location.origin+location.pathname+"#p="+enc({title:p.title,groups:p.groups});
-    try{ await navigator.clipboard.writeText(url); toast("Link kopiert"); }
-    catch{ prompt("Link kopieren:",url); }
-  };
-  $("#exportJson").onclick = () => {
-    const blob=new Blob([JSON.stringify(puzzles,null,2)],{type:"application/json"});
-    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="viererkette-raetsel.json"; a.click();
-  };
-  $("#importJson").onclick = () => $("#importFile").click();
-  $("#importFile").onchange = async e => {
-    const f=e.target.files[0]; if(!f) return;
-    try{
-      let data=JSON.parse(await f.text()); if(!Array.isArray(data)) data=[data];
-      const ok=data.filter(validPuzzle).map(p=>({id:uid(),title:p.title||"Importiert",groups:p.groups}));
-      puzzles.push(...ok); persist(puzzles); renderSaved(); toast(`${ok.length} Rätsel importiert`);
-    }catch{ toast("Ungültige Datei"); }
-    e.target.value="";
-  };
-
-  // ---------- navigation ----------
-  function show(which){
-    $("#play").classList.toggle("hidden",which!=="play");
-    $("#edit").classList.toggle("hidden",which!=="edit");
-    $("#navPlay").classList.toggle("active",which==="play");
-    $("#navEdit").classList.toggle("active",which==="edit");
-  }
-  $("#navPlay").onclick=()=>{ show("play"); fillSelect(cur&&cur.id); };
-  $("#navEdit").onclick=()=>{ show("edit"); if(!editing) buildEditor(blank()); };
-
-  // ---------- init ----------
-  let start = SAMPLE;
-  const m = location.hash.match(/^#p=(.+)$/);
-  if(m){
-    try{ const p=dec(m[1]); if(validPuzzle(p)){ sharedPuzzle={id:"shared",title:p.title||"Geteiltes Rätsel",groups:p.groups}; start=sharedPuzzle; } }catch{}
-  } else if(puzzles.length){ start=puzzles[puzzles.length-1]; }
-  fillSelect(start.id);
-  startGame(start);
-})();
-</script>
+  </script>
 </body>
 </html>
