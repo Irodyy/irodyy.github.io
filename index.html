@@ -137,8 +137,8 @@
 
   <!-- Main Container -->
   <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-10">
-    <!-- Hero Header -->
-    <header class="text-center max-w-3xl mx-auto mb-7 sm:mb-10">
+    <!-- Hero Header (only shown on calendar overview) -->
+    <header id="hero-header" class="text-center max-w-3xl mx-auto mb-7 sm:mb-10">
       <!-- Android Turtle & Whale Banner on Start Page -->
       <div id="startpage-turtle-showcase" class="flex flex-col items-center justify-center mb-4 sm:mb-5">
         <div class="relative flex items-center justify-center gap-4 sm:gap-6 px-7 py-3 sm:px-9 sm:py-4 rounded-full bg-white/80 backdrop-blur-xs border border-[#E6DDD0] shadow-sm">
@@ -1148,12 +1148,12 @@
         card.type = 'button';
         card.disabled = !unlocked;
         card.className = `group text-left rounded-2xl p-5 border transition-all flex flex-col justify-between relative overflow-hidden ${
-          riddle.isBirthday
+          solved
+            ? `${riddle.isBirthday ? 'sm:col-span-2 lg:col-span-3 ' : ''}bg-[#DCEFE7] border-2 border-pine shadow-xs hover:shadow-md hover:-translate-y-0.5`
+            : riddle.isBirthday
             ? unlocked
               ? 'sm:col-span-2 lg:col-span-3 bg-gradient-to-r from-goldLight via-[#FFFDF7] to-berryLight border-gold shadow-md'
               : 'sm:col-span-2 lg:col-span-3 bg-paper/85 border-[#DFD5C5] cursor-not-allowed'
-            : solved
-            ? 'bg-white border-pine/40 shadow-xs hover:shadow-md'
             : unlocked
             ? 'bg-white border-[#E4DACB] shadow-xs hover:shadow-md hover:-translate-y-0.5'
             : 'bg-paper/85 border-[#E2D8C9] cursor-not-allowed'
@@ -1163,26 +1163,34 @@
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
               <div class="flex items-center gap-2">
-                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-extrabold ${
-                  !unlocked ? 'bg-ink/75 text-cream' : riddle.isBirthday ? 'bg-gold text-ink' : solved ? 'bg-pine text-white' : 'bg-ink text-cream'
-                }">${idx + 1}</span>
-                <span class="text-xs font-bold ${unlocked ? 'text-ink/65' : 'text-ink/85'}">${escapeHtml(formatDateRange(riddle.startDate, riddle.endDate))}</span>
-                ${activeToday && unlocked ? '<span class="px-2 py-0.5 rounded-full bg-berry text-white text-[10px] font-bold uppercase">Aktuell</span>' : ''}
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg font-extrabold ${
+                  !unlocked
+                    ? 'bg-ink/75 text-cream text-xs'
+                    : solved
+                    ? 'bg-pine text-white text-sm shadow-2xs'
+                    : riddle.isBirthday
+                    ? 'bg-gold text-ink text-xs'
+                    : 'bg-ink text-cream text-xs'
+                }">${solved ? '✓' : idx + 1}</span>
+                <span class="text-xs font-bold ${solved ? 'text-pine' : unlocked ? 'text-ink/65' : 'text-ink/85'}">${solved ? `#${idx + 1} • ` : ''}${escapeHtml(formatDateRange(riddle.startDate, riddle.endDate))}</span>
+                ${activeToday && unlocked && !solved ? '<span class="px-2 py-0.5 rounded-full bg-berry text-white text-[10px] font-bold uppercase">Aktuell</span>' : ''}
               </div>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${meta.badgeClass} ${!unlocked ? 'locked-blur-sm' : ''}" ${!unlocked ? 'aria-hidden="true"' : ''}>${meta.icon} ${meta.label}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${solved ? 'bg-pine/15 text-pine' : meta.badgeClass} ${!unlocked ? 'locked-blur-sm' : ''}" ${!unlocked ? 'aria-hidden="true"' : ''}>${meta.icon} ${meta.label}</span>
             </div>
-            <h3 class="font-editorial text-xl font-bold text-ink transition ${unlocked ? 'group-hover:text-berry' : 'locked-blur-lg'}" ${!unlocked ? 'aria-hidden="true"' : ''}>${escapeHtml(riddle.title)}</h3>
-            <p class="text-sm text-ink/65 mt-1 ${!unlocked ? 'locked-blur-sm' : ''}" ${!unlocked ? 'aria-hidden="true"' : ''}>${escapeHtml(riddle.subtitle || '')}</p>
+            <h3 class="font-editorial text-xl font-bold transition ${
+              !unlocked ? 'text-ink locked-blur-lg' : solved ? 'text-pine group-hover:text-pine/80' : 'text-ink group-hover:text-berry'
+            }" ${!unlocked ? 'aria-hidden="true"' : ''}>${escapeHtml(riddle.title)}</h3>
+            <p class="text-sm mt-1 ${!unlocked ? 'text-ink/65 locked-blur-sm' : solved ? 'text-pine/80' : 'text-ink/65'}" ${!unlocked ? 'aria-hidden="true"' : ''}>${escapeHtml(riddle.subtitle || '')}</p>
           </div>
-          <div class="mt-5 pt-3 border-t border-[#EFE8DD] flex items-center justify-between text-xs font-semibold">
+          <div class="mt-5 pt-3 border-t ${solved ? 'border-pine/25' : 'border-[#EFE8DD]'} flex items-center justify-between text-xs font-semibold">
             ${
               solved
-                ? '<span class="text-pine">✓ Gelöst – Botschaft ansehen</span>'
+                ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-pine text-white font-bold shadow-2xs">✓ Gelöst – Botschaft ansehen</span>'
                 : unlocked
                 ? '<span class="text-berry">Rätsel starten →</span>'
                 : `<span class="text-ink/80 font-bold">🔒 Öffnet am ${new Date(riddle.startDate + 'T00:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}</span>`
             }
-            ${riddle.isBirthday ? `<span class="text-amber-700 font-bold ${!unlocked ? 'locked-blur-sm' : ''}" ${!unlocked ? 'aria-hidden="true"' : ''}>🎂 Finale</span>` : ''}
+            ${riddle.isBirthday ? `<span class="${solved ? 'text-pine' : 'text-amber-700'} font-bold ${!unlocked ? 'locked-blur-sm' : ''}" ${!unlocked ? 'aria-hidden="true"' : ''}>🎂 Finale</span>` : ''}
           </div>
         `;
 
@@ -1204,6 +1212,8 @@
       }
 
       currentRiddleId = riddle.id;
+      const heroHeader = document.getElementById('hero-header');
+      if (heroHeader) heroHeader.classList.add('hidden');
       document.getElementById('calendar-view').classList.add('hidden');
       document.getElementById('puzzle-view').classList.remove('hidden');
       const turtleShowcase = document.getElementById('startpage-turtle-showcase');
@@ -1297,6 +1307,8 @@
       currentRiddleId = null;
       document.getElementById('puzzle-view').classList.add('hidden');
       document.getElementById('calendar-view').classList.remove('hidden');
+      const heroHeader = document.getElementById('hero-header');
+      if (heroHeader) heroHeader.classList.remove('hidden');
       const turtleShowcase = document.getElementById('startpage-turtle-showcase');
       if (turtleShowcase) turtleShowcase.classList.remove('hidden');
       renderCalendarGrid();
